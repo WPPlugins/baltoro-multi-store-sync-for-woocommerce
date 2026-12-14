@@ -79,7 +79,8 @@ class ReportsPage
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $active_tab = isset($_GET['tab']) ? sanitize_text_field(wp_unslash($_GET['tab'])) : 'audit';
-        $missing_skus = SkuAudit::get_missing_skus();
+        $missing_skus  = SkuAudit::get_missing_skus();
+        $missing_total = empty($missing_skus) ? 0 : SkuAudit::count_missing_skus();
 
         // Fetch secondary sites for mismatch dropdown
         $table_sites = $wpdb->prefix . 'baltmu_sites';
@@ -126,8 +127,18 @@ class ReportsPage
                         <div class="notice notice-error inline">
                             <p>
                                 <?php 
-                                /* translators: %d: The number of products missing SKUs */
-                                echo esc_html(sprintf(__('Found %d published products/variations missing a SKU.', 'baltoro-multi-store-sync-for-woocommerce'), count($missing_skus))); 
+                                echo esc_html(sprintf(
+                                    /* translators: %s: The number of products missing SKUs */
+                                    _n('Found %s published product/variation missing a SKU.', 'Found %s published products/variations missing a SKU.', $missing_total, 'baltoro-multi-store-sync-for-woocommerce'),
+                                    number_format_i18n($missing_total)
+                                ));
+                                if ($missing_total > count($missing_skus)) {
+                                    echo ' ' . esc_html(sprintf(
+                                        /* translators: %s: The number of rows shown in the table */
+                                        __('The table below shows the first %s. Auto-generate fixes them in batches of that size; run it again for the rest.', 'baltoro-multi-store-sync-for-woocommerce'),
+                                        number_format_i18n(count($missing_skus))
+                                    ));
+                                }
                                 ?>
                             </p>
                         </div>

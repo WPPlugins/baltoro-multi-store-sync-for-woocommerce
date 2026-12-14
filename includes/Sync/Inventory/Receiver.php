@@ -109,7 +109,8 @@ class Receiver
 
         $inventory = array();
         foreach ($results->products as $product) {
-            $sku = $product->get_sku();
+            // Own SKU only: a variation without one would otherwise report its parent's SKU.
+            $sku = $product->get_sku('edit');
             if (!empty($sku)) {
                 $inventory[$sku] = $product->get_stock_quantity();
             }

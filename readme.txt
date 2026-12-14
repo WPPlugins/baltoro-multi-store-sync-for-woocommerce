@@ -4,7 +4,7 @@ Tags: woocommerce, inventory sync, multi-store, order sync, product sync
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -101,6 +101,11 @@ Yes.
 6. Sync Logs: every sync event with its target store, status and details.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix: Global Inventory counted products instead of listed rows, so "N items" and paging were wrong when products had no SKU or had variations. The count and pages now match the rows shown, also with "Mismatches Only".
+* Fix: SKU Audit showed at most 500 when more products were missing a SKU. It now shows the real total.
+* Fix: a stock change on a variation without its own SKU was sent with the parent product's SKU, which could set stock on the parent product in secondary stores. Stock changes on products without a SKU are no longer sent (they could only fail and retry).
 
 = 1.0.0 =
 * Initial release.

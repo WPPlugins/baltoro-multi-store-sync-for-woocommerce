@@ -52,6 +52,26 @@ class SkuAudit
     }
 
     /**
+     * Counts all published products/variations without a SKU (get_missing_skus() lists at most 500).
+     *
+     * @return int
+     */
+    public static function count_missing_skus()
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        return (int) $wpdb->get_var($wpdb->prepare("
+			SELECT COUNT(p.ID)
+			FROM %i p
+			LEFT JOIN %i pm ON (p.ID = pm.post_id AND pm.meta_key = '_sku')
+			WHERE p.post_type IN ('product', 'product_variation')
+			AND p.post_status IN ('publish', 'private')
+			AND (pm.meta_value IS NULL OR pm.meta_value = '')
+		", $wpdb->posts, $wpdb->postmeta));
+    }
+
+    /**
      * AJAX endpoint to automatically generate SKUs for products missing them.
      */
     public function ajax_generate_missing_skus()

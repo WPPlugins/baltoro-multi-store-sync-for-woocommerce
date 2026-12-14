@@ -51,6 +51,14 @@ class Broadcaster
             return;
         }
 
+        // SKU is the matching key on the secondaries: without one the job can only fail and retry.
+        // 'edit' context: a variation without its own SKU must not borrow its parent's SKU, or the
+        // secondary would write the variation's stock onto the parent product.
+        $sku = (string) $product->get_sku('edit');
+        if ('' === $sku) {
+            return;
+        }
+
         $job = new InventoryBroadcastJob();
         
         /**
@@ -65,7 +73,7 @@ class Broadcaster
         $job->dispatch_to_secondaries(
             array(
                 'product_id' => $product->get_id(),
-                'sku' => $product->get_sku(),
+                'sku' => $sku,
                 'quantity' => $product->get_stock_quantity(),
             ),
             'baltmu_sync',

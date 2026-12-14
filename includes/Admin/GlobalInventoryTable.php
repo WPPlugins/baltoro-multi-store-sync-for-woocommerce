@@ -141,80 +141,131 @@ class GlobalInventoryTable extends \WP_List_Table
 
     public function prepare_items()
     {
-        $per_page = $this->get_items_per_page('baltmu_inventory_per_page', 20);
+        $per_page     = $this->get_items_per_page('baltmu_inventory_per_page', 20);
         $current_page = $this->get_pagenum();
 
-        // Fetch all publish simple and variable products
-        // Page through parent products instead of loading the whole catalogue at once.
-        $query = wc_get_products(array(
-            'limit'    => $per_page,
-            'page'     => $current_page,
-            'paginate' => true,
-            'status'   => 'publish',
-            'type'     => array('simple', 'variable'),
-            'orderby'  => 'ID',
-            'order'    => 'ASC',
-        ));
-        $products = $query->products;
+        // One row per SKU: simple products and the variations of variable products.
+        // Counting and paging are done on these rows, so "N items" matches what the table lists
+        // (products without a SKU are not listed and are not counted).
+        $rows = self::get_sku_rows();
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if (isset($_GET['mismatch_only'])) {
+            $rows = array_values(array_filter($rows, function ($row) {
+                $item = $this->build_item($row);
+                return $item && $this->should_include($item);
+            }));
+        }
+
+        $total_items = count($rows);
+        $total_pages = (int) ceil($total_items / $per_page);
+        if ($total_pages > 0 && $current_page > $total_pages) {
+            $current_page = $total_pages;
+        }
 
         $data = array();
-        foreach ($products as $p) {
-            
-            if ('variable' === $p->get_type()) {
-                // Unpack variations for variable products
-                $variation_ids = $p->get_children();
-                foreach ($variation_ids as $v_id) {
-                    $v = wc_get_product($v_id);
-                    if (!$v) continue;
-
-                    $sku = $v->get_sku();
-                    if (empty($sku)) continue;
-
-                    $local_qty = $v->get_stock_quantity();
-                    $item = array(
-                        'id'             => $v->get_id(),
-                        'parent_id'      => $p->get_id(),
-                        'name'           => $p->get_name(),
-                        'variation_desc' => ($v instanceof \WC_Product_Variation) ? wc_get_formatted_variation($v, true) : '',
-                        'sku'            => $sku,
-                        'local_qty'      => $local_qty,
-                    );
-
-                    if ($this->should_include($item)) {
-                        $data[] = $item;
-                    }
-                }
-            } else {
-                // Simple product
-                $sku = $p->get_sku();
-                if (empty($sku)) continue;
-
-                $local_qty = $p->get_stock_quantity();
-                $item = array(
-                    'id'             => $p->get_id(),
-                    'parent_id'      => 0,
-                    'name'           => $p->get_name(),
-                    'variation_desc' => '',
-                    'sku'            => $sku,
-                    'local_qty'      => $local_qty,
-                );
-
-                if ($this->should_include($item)) {
-                    $data[] = $item;
-                }
+        foreach (array_slice($rows, ($current_page - 1) * $per_page, $per_page) as $row) {
+            $item = $this->build_item($row);
+            if ($item) {
+                $data[] = $item;
             }
         }
 
-        // Rows are already limited to this page of parent products (variations are expanded per parent).
         $this->items = $data;
 
         $this->set_pagination_args(array(
-            'total_items' => (int) $query->total,
+            'total_items' => $total_items,
             'per_page'    => $per_page,
-            'total_pages' => (int) $query->max_num_pages,
+            'total_pages' => $total_pages,
         ));
 
         $this->_column_headers = array($this->get_columns(), array(), array());
+    }
+
+    /**
+     * Lists the inventory rows (IDs only): published simple products with a SKU, and the
+     * published/private variations with a SKU of published variable products. Ordered like
+     * the screen shows them: by parent product ID, then variation order.
+     *
+     * @return array List of ['id' => int, 'parent_id' => int].
+     */
+    public static function get_sku_rows()
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- IDs only; read on each screen load so counts are always current.
+        $results = $wpdb->get_results($wpdb->prepare(
+            "SELECT id, parent_id FROM (
+                SELECT p.ID AS id, 0 AS parent_id, p.ID AS sort_parent, 0 AS sort_order
+                FROM %i p
+                INNER JOIN %i sku ON (sku.post_id = p.ID AND sku.meta_key = '_sku' AND sku.meta_value <> '')
+                INNER JOIN %i tr ON (tr.object_id = p.ID)
+                INNER JOIN %i tt ON (tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'product_type')
+                INNER JOIN %i t ON (t.term_id = tt.term_id AND t.slug = 'simple')
+                WHERE p.post_type = 'product' AND p.post_status = 'publish'
+                UNION ALL
+                SELECT v.ID AS id, v.post_parent AS parent_id, v.post_parent AS sort_parent, v.menu_order AS sort_order
+                FROM %i v
+                INNER JOIN %i p ON (p.ID = v.post_parent AND p.post_type = 'product' AND p.post_status = 'publish')
+                INNER JOIN %i sku ON (sku.post_id = v.ID AND sku.meta_key = '_sku' AND sku.meta_value <> '')
+                INNER JOIN %i tr ON (tr.object_id = p.ID)
+                INNER JOIN %i tt ON (tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'product_type')
+                INNER JOIN %i t ON (t.term_id = tt.term_id AND t.slug = 'variable')
+                WHERE v.post_type = 'product_variation' AND v.post_status IN ('publish', 'private')
+            ) AS rows_list
+            ORDER BY sort_parent ASC, sort_order ASC, id ASC",
+            $wpdb->posts,
+            $wpdb->postmeta,
+            $wpdb->term_relationships,
+            $wpdb->term_taxonomy,
+            $wpdb->terms,
+            $wpdb->posts,
+            $wpdb->posts,
+            $wpdb->postmeta,
+            $wpdb->term_relationships,
+            $wpdb->term_taxonomy,
+            $wpdb->terms
+        ), ARRAY_A);
+
+        $rows = array();
+        foreach ((array) $results as $r) {
+            $rows[] = array(
+                'id'        => (int) $r['id'],
+                'parent_id' => (int) $r['parent_id'],
+            );
+        }
+        return $rows;
+    }
+
+    /**
+     * Builds the display data for one row.
+     *
+     * @param array $row ['id' => int, 'parent_id' => int]
+     * @return array|null
+     */
+    protected function build_item($row)
+    {
+        $product = wc_get_product($row['id']);
+        if (!$product) {
+            return null;
+        }
+
+        $sku = $product->get_sku();
+        if ('' === (string) $sku) {
+            return null;
+        }
+
+        $is_variation = $row['parent_id'] > 0;
+        $parent       = $is_variation ? wc_get_product($row['parent_id']) : null;
+
+        return array(
+            'id'             => $product->get_id(),
+            'parent_id'      => $row['parent_id'],
+            'name'           => $parent ? $parent->get_name() : $product->get_name(),
+            'variation_desc' => ($product instanceof \WC_Product_Variation) ? wc_get_formatted_variation($product, true) : '',
+            'sku'            => $sku,
+            'local_qty'      => $product->get_stock_quantity(),
+        );
     }
 
     /**
