@@ -45,6 +45,10 @@ class InventoryBroadcastJob extends SyncJob
             return; // Site removed or deactivated since the job was queued.
         }
 
+        if (!$this->is_site_targeted($site, $args)) {
+            return; // This product is no longer sent to this store.
+        }
+
         $payload = array(
             'product_id' => absint($args['product_id']),
             'sku' => isset($args['sku']) ? sanitize_text_field($args['sku']) : '',

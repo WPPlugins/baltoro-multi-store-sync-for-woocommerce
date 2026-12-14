@@ -81,21 +81,17 @@ class Plugin
         $order_ui = new \Baltmu\Admin\OrderUI();
         $order_ui->init();
 
-        // Phase 8: UI Additions
-        $reports_page = new \Baltmu\Admin\ReportsPage();
-        $reports_page->init();
-
         // Phase 9: DLQ UI
         $dlq_page = new \Baltmu\Admin\DeadLetterQueue();
         $dlq_page->init();
 
-        // Phase 10: Inventory Audit
-        $inventory_audit = new \Baltmu\Admin\InventoryAudit();
-        $inventory_audit->init();
-
         // Dashboard Widget
         $widget = new \Baltmu\Admin\DashboardWidget();
         $widget->init();
+
+        // Upgrade page, plugin-row link and hints about the separate Pro add-on (no Pro code here).
+        $pro_upgrade = new \Baltmu\Admin\ProUpgrade();
+        $pro_upgrade->init();
     }
 
     /**
@@ -130,13 +126,6 @@ class Plugin
 
         $product_receiver = new \Baltmu\Sync\Product\Receiver();
         $product_receiver->init();
-
-        // Phase 8: Reports Public Hooks (AJAX + Sec. Receiver)
-        $sku_audit = new \Baltmu\Reports\SkuAudit();
-        $sku_audit->init();
-
-        $reports_receiver = new \Baltmu\Sync\Reports\Receiver();
-        $reports_receiver->init();
 
         // Daily clean-up of old log and failed-job rows.
         $log_pruner = new \Baltmu\Jobs\LogPruner();

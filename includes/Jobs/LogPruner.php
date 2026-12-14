@@ -18,6 +18,11 @@ class LogPruner
     const BATCH_SIZE = 1000;
 
     /**
+     * Days sync log rows are kept by default (changeable with the baltmu_log_retention_days filter).
+     */
+    const DEFAULT_LOG_DAYS = 7;
+
+    /**
      * Upper bound on batches per table per run, so one run stays short.
      */
     const MAX_BATCHES = 50;
@@ -75,9 +80,9 @@ class LogPruner
         /**
          * Number of days sync log rows are kept.
          *
-         * @param int $days Default 30.
+         * @param int $days Default 7.
          */
-        $log_days = max(1, (int) apply_filters('baltmu_log_retention_days', 30));
+        $log_days = max(1, (int) apply_filters('baltmu_log_retention_days', self::DEFAULT_LOG_DAYS));
 
         /**
          * Number of days dead-letter (failed job) rows are kept.

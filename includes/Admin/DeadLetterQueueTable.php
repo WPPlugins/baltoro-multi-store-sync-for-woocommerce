@@ -15,6 +15,22 @@ if (!class_exists('WP_List_Table')) {
  */
 class DeadLetterQueueTable extends \WP_List_Table
 {
+    /**
+     * Result messages from bulk actions handled by add-ons.
+     *
+     * @var string[]
+     */
+    private $messages = array();
+
+    /**
+     * Result messages to show above the table.
+     *
+     * @return string[]
+     */
+    public function get_messages()
+    {
+        return $this->messages;
+    }
 
     public function __construct()
     {
@@ -64,6 +80,17 @@ class DeadLetterQueueTable extends \WP_List_Table
             '<input type="checkbox" name="dlq[]" value="%d" />',
             absint($item['id'])
         );
+    }
+
+    protected function column_failed_at($item)
+    {
+        $out = isset($item['failed_at']) ? esc_html($item['failed_at']) : '';
+        if (in_array((string) $item['queue_name'], DeadLetterQueue::retryable_hooks(), true)) {
+            $out .= $this->row_actions(array(
+                'retry' => sprintf('<a href="%s">%s</a>', esc_url(DeadLetterQueue::retry_url($item['id'])), esc_html__('Retry', 'baltoro-multi-store-sync-for-woocommerce')),
+            ));
+        }
+        return $out;
     }
 
     protected function column_failure_reason($item)
@@ -121,30 +148,62 @@ class DeadLetterQueueTable extends \WP_List_Table
 
     public function get_bulk_actions()
     {
-        return array(
+        $actions = array(
             'delete' => __('Delete Permanently', 'baltoro-multi-store-sync-for-woocommerce')
         );
+
+        /**
+         * Filters the bulk actions of the failed-jobs table.
+         *
+         * Add-ons that add an action handle it with the baltmu_dlq_bulk_action filter.
+         *
+         * @param array $actions Action key => label.
+         */
+        return (array) apply_filters('baltmu_dlq_bulk_actions', $actions);
     }
 
     public function process_bulk_action()
     {
-        if ('delete' === $this->current_action()) {
-            check_admin_referer('bulk-' . $this->_args['plural']);
+        $action = $this->current_action();
+        if (!$action) {
+            return;
+        }
 
-            if (!current_user_can('manage_woocommerce')) {
-                wp_die(esc_html__('You do not have permission to do this.', 'baltoro-multi-store-sync-for-woocommerce'), 403);
-            }
-            
-            if (!empty($_POST['dlq']) && is_array($_POST['dlq'])) {
-                global $wpdb;
-                $table_name = $wpdb->prefix . 'baltmu_dead_letter';
-                $dlq_ids = array_map('absint', wp_unslash($_POST['dlq']));
+        if (!array_key_exists($action, $this->get_bulk_actions())) {
+            return;
+        }
 
-                foreach ($dlq_ids as $id) {
-                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-                    $wpdb->delete($table_name, array('id' => $id), array('%d'));
-                }
+        check_admin_referer('bulk-' . $this->_args['plural']);
+
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(esc_html__('You do not have permission to do this.', 'baltoro-multi-store-sync-for-woocommerce'), 403);
+        }
+
+        $ids = (!empty($_POST['dlq']) && is_array($_POST['dlq'])) ? array_filter(array_map('absint', wp_unslash($_POST['dlq']))) : array();
+        if (empty($ids)) {
+            return;
+        }
+
+        if ('delete' === $action) {
+            global $wpdb;
+            $table_name = $wpdb->prefix . 'baltmu_dead_letter';
+            foreach ($ids as $id) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                $wpdb->delete($table_name, array('id' => $id), array('%d'));
             }
+            return;
+        }
+
+        /**
+         * Handles a bulk action an add-on added with baltmu_dlq_bulk_actions.
+         *
+         * @param string $message Message to show above the table ('' for none).
+         * @param string $action  The bulk action key.
+         * @param int[]  $ids     Selected dead-letter row IDs.
+         */
+        $message = apply_filters('baltmu_dlq_bulk_action', '', $action, array_values($ids));
+        if (is_string($message) && '' !== $message) {
+            $this->messages[] = $message;
         }
     }
 }

@@ -76,17 +76,9 @@ class Activator
 			KEY target_site_id (target_site_id)
 		) $charset_collate;";
 
-		// Table: Product Overrides (Per-Secondary customization)
-		$table_product_overrides = $wpdb->prefix . 'baltmu_product_overrides';
-		$sql_product_overrides = "CREATE TABLE $table_product_overrides (
-			id bigint(20) NOT NULL AUTO_INCREMENT,
-			product_id bigint(20) NOT NULL,
-			site_id bigint(20) NOT NULL,
-			override_data longtext NOT NULL,
-			updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
-			PRIMARY KEY  (id),
-			UNIQUE KEY product_site (product_id, site_id)
-		) $charset_collate;";
+		// The old per-store overrides table ({prefix}baltmu_product_overrides) is no longer created:
+		// per-store product details moved to the Pro add-on in 1.1.0. An existing table is kept so
+		// Pro can import its rows; uninstall.php drops it.
 
 		// Table: Dead Letter Queue
 		$table_dead_letter = $wpdb->prefix . 'baltmu_dead_letter';
@@ -112,7 +104,6 @@ class Activator
 
 		dbDelta($sql_sites);
 		dbDelta($sql_sync_logs);
-		dbDelta($sql_product_overrides);
 		dbDelta($sql_dead_letter);
 		dbDelta($sql_request_guard);
 

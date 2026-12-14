@@ -178,6 +178,11 @@ class Receiver
             }
         }
 
+        // Tags (by name; created when missing). An empty list clears them, like on the Primary.
+        if (isset($payload['tags']) && is_array($payload['tags'])) {
+            $product->set_tag_ids($this->resolve_term_ids($payload['tags'], 'product_tag'));
+        }
+
         // Link ID to the Primary Node explicitly so we can track relationship
         if (!empty($payload['primary_product_id'])) {
             $product->update_meta_data('_baltmu_origin_product_id', absint($payload['primary_product_id']));
@@ -209,6 +214,17 @@ class Receiver
             }
             \WC_Product_Variable::sync($saved_id);
         }
+
+        /**
+         * Fires on a Secondary after a product from the Primary was created or updated.
+         *
+         * Add-ons use it to apply extra fields they added to the payload on the Primary.
+         * The payload is the raw request data: sanitise anything you read from it.
+         *
+         * @param \WC_Product $product The saved product.
+         * @param array       $payload The received payload.
+         */
+        do_action('baltmu_product_received', wc_get_product($saved_id), $payload);
 
         return new \WP_REST_Response(array(
             'status' => 'success',
@@ -422,6 +438,18 @@ class Receiver
      */
     private function resolve_category_ids(array $names)
     {
+        return $this->resolve_term_ids($names, 'product_cat');
+    }
+
+    /**
+     * Find or create terms of a product taxonomy by name.
+     *
+     * @param array  $names
+     * @param string $taxonomy product_cat or product_tag.
+     * @return int[]
+     */
+    private function resolve_term_ids(array $names, $taxonomy)
+    {
         $ids = array();
         foreach ($names as $name) {
             if (!is_scalar($name)) {
@@ -432,9 +460,9 @@ class Receiver
                 continue;
             }
 
-            $term = term_exists($name, 'product_cat');
+            $term = term_exists($name, $taxonomy);
             if (!$term) {
-                $term = wp_insert_term($name, 'product_cat');
+                $term = wp_insert_term($name, $taxonomy);
             }
 
             if (is_wp_error($term)) {
@@ -443,7 +471,7 @@ class Receiver
                 if ($existing) {
                     $ids[] = absint($existing);
                 } else {
-                    $this->warnings[] = sprintf('Category "%s" could not be created.', $name);
+                    $this->warnings[] = sprintf('Term "%1$s" (%2$s) could not be created.', $name, $taxonomy);
                 }
                 continue;
             }

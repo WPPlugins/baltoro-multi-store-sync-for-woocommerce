@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Baltoro Multi-Store Sync for WooCommerce
  * Description:       Sync products, inventory stock levels and orders between multiple independent WooCommerce stores.
- * Version:           1.0.1
+ * Version:           1.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * WC requires at least: 8.0
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 /**
  * Currently plugin version.
  */
-define('BALTMU_VERSION', '1.0.1');
+define('BALTMU_VERSION', '1.1.0');
 
 /**
  * Main plugin file path.

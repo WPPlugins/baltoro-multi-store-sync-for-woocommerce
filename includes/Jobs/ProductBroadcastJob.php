@@ -52,6 +52,10 @@ class ProductBroadcastJob extends SyncJob
             return; // Site removed or deactivated since the job was queued.
         }
 
+        if (!$this->is_site_targeted($site, $args)) {
+            return; // This product is no longer sent to this store.
+        }
+
         // Prepare flat product payload for Receiver compatibility
         $payload = array(
             'primary_product_id' => $product_id,
@@ -74,6 +78,7 @@ class ProductBroadcastJob extends SyncJob
             'height'             => $product->get_height(),
             'attributes'         => $this->get_serialized_attributes($product),
             'categories'         => $this->get_category_names($product_id),
+            'tags'               => $this->get_tag_names($product_id),
             'images'             => $this->get_serialized_images($product),
         );
 
@@ -129,9 +134,7 @@ class ProductBroadcastJob extends SyncJob
     }
 
     /**
-     * Merge the per-store overrides (Primary side) into the payload for one site.
-     *
-     * Only whitelisted keys (name, regular_price) are applied.
+     * Lets add-ons change the payload for one target store.
      *
      * @param array $payload    Base payload.
      * @param int   $product_id Primary product ID.
@@ -140,29 +143,16 @@ class ProductBroadcastJob extends SyncJob
      */
     private function apply_site_overrides($payload, $product_id, $site_id)
     {
-        $override = class_exists('\\Baltmu\\Sync\\Product\\OverrideManager')
-            ? \Baltmu\Sync\Product\OverrideManager::get_override($product_id, $site_id)
-            : array();
-        if (!is_array($override)) {
-            $override = array();
-        }
-
-        if (isset($override['name']) && '' !== $override['name']) {
-            $payload['name'] = sanitize_text_field($override['name']);
-        }
-        if (isset($override['regular_price']) && '' !== $override['regular_price']) {
-            $payload['regular_price'] = wc_format_decimal($override['regular_price']);
-        }
-
         /**
          * Filter the product payload for a single target site.
          *
          * @param array $payload    Payload about to be sent.
          * @param int   $product_id Primary product ID.
          * @param int   $site_id    Target site ID.
-         * @param array $override   Stored override data for this product/site.
+         * @param array $override   Always empty since 1.1.0 (per-store details moved to Pro); kept for compatibility.
          */
-        return apply_filters('baltmu_product_payload_for_site', $payload, $product_id, $site_id, $override);
+        $filtered = apply_filters('baltmu_product_payload_for_site', $payload, $product_id, $site_id, array());
+        return is_array($filtered) ? $filtered : $payload;
     }
 
     /**
@@ -256,6 +246,18 @@ class ProductBroadcastJob extends SyncJob
     private function get_category_names($product_id)
     {
         $names = wp_get_post_terms($product_id, 'product_cat', array('fields' => 'names'));
+        return is_wp_error($names) ? array() : array_values($names);
+    }
+
+    /**
+     * Get product tag names.
+     *
+     * @param int $product_id
+     * @return string[]
+     */
+    private function get_tag_names($product_id)
+    {
+        $names = wp_get_post_terms($product_id, 'product_tag', array('fields' => 'names'));
         return is_wp_error($names) ? array() : array_values($names);
     }
 }

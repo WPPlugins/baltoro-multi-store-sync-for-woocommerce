@@ -71,6 +71,8 @@ class SyncLogsTable extends \WP_List_Table
             // On a secondary node, if targeted site is 0, it's the Primary Hub
             $primary_nickname = \Baltmu\Utils\Cache::get_option('baltmu_primary_nickname');
             return '<strong>' . ($primary_nickname ? esc_html($primary_nickname) : esc_html__('Primary Hub', 'baltoro-multi-store-sync-for-woocommerce')) . '</strong>';
+        } elseif (empty($item['target_site_id'])) {
+            return '&mdash;';
         } else {
             return '<code>' . esc_html(sprintf(/* translators: %s: site ID */ __('ID: %s', 'baltoro-multi-store-sync-for-woocommerce'), $item['target_site_id'])) . '</code>';
         }
@@ -88,6 +90,9 @@ class SyncLogsTable extends \WP_List_Table
     {
         if ('success' === $item['status']) {
             return '<span style="color: green;">' . esc_html__('Success', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
+        }
+        if ('skipped' === $item['status']) {
+            return '<span style="color: #996800;">' . esc_html__('Skipped', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
         }
         return '<span style="color: red;">' . esc_html($item['status']) . '</span>';
     }

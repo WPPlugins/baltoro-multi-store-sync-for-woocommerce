@@ -162,6 +162,26 @@ abstract class SyncJob
     }
 
     /**
+     * Whether a queued job may still be sent to its store (checked again when the job runs,
+     * because the baltmu_dispatch_sites filter may have changed since it was queued).
+     *
+     * @param object $site Target site row.
+     * @param array  $args Job arguments.
+     * @return bool
+     */
+    protected function is_site_targeted( $site, $args )
+    {
+        /** This filter is documented in dispatch_to_secondaries(). */
+        $sites = (array) apply_filters( 'baltmu_dispatch_sites', array( $site ), $this->get_hook_name(), $args );
+        foreach ( $sites as $s ) {
+            if ( is_object( $s ) && isset( $s->id ) && (int) $s->id === (int) $site->id ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Dispatch one job per active secondary site, so each target site is
      * sent, retried and dead-lettered independently.
      *
@@ -173,7 +193,23 @@ abstract class SyncJob
     public function dispatch_to_secondaries( $args = array(), $group = 'baltmu_sync', $priority = 10 )
     {
         $count = 0;
-        foreach ( (array) $this->get_active_secondaries() as $site ) {
+        $sites = (array) $this->get_active_secondaries();
+
+        /**
+         * Filters the Secondary stores a sync job is sent to.
+         *
+         * Add-ons use this to keep a product (and its stock updates) off some stores.
+         *
+         * @param object[] $sites Active Secondary site rows.
+         * @param string   $hook  Job hook, e.g. baltmu_product_broadcast or baltmu_inventory_broadcast.
+         * @param array    $args  Job arguments (product_id, sku, ...).
+         */
+        $sites = (array) apply_filters( 'baltmu_dispatch_sites', $sites, $this->get_hook_name(), $args );
+
+        foreach ( $sites as $site ) {
+            if ( ! is_object( $site ) || empty( $site->id ) ) {
+                continue;
+            }
             $site_args            = $args;
             $site_args['site_id'] = absint( $site->id );
             unset( $site_args['_retry_count'] );

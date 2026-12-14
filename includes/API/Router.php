@@ -46,8 +46,7 @@ class Router {
 	 * Registers the routes for this node's role.
 	 *
 	 * Primary:   sync/order, sync/connect/request, sync/connect/disconnect, sync/health.
-	 * Secondary: sync/inventory, sync/inventory/bulk-status, sync/product, sync/order_status,
-	 *            sync/skus, sync/health.
+	 * Secondary: sync/inventory, sync/product, sync/order_status, sync/health.
 	 * No role:   nothing.
 	 */
 	public function register_routes() {
@@ -95,10 +94,8 @@ class Router {
 		$inventory = new \Baltmu\Sync\Inventory\Receiver();
 
 		$this->register_signed_route( '/sync/inventory', \WP_REST_Server::CREATABLE, array( $inventory, 'endpoint_sync_inventory' ) );
-		$this->register_signed_route( '/sync/inventory/bulk-status', \WP_REST_Server::READABLE, array( $inventory, 'endpoint_get_bulk_inventory' ) );
 		$this->register_signed_route( '/sync/product', \WP_REST_Server::CREATABLE, array( new \Baltmu\Sync\Product\Receiver(), 'endpoint_sync_product' ) );
 		$this->register_signed_route( '/sync/order_status', \WP_REST_Server::CREATABLE, array( new \Baltmu\Sync\Order\StatusReceiver(), 'endpoint_sync_order_status' ) );
-		$this->register_signed_route( '/sync/skus', \WP_REST_Server::CREATABLE, array( new \Baltmu\Sync\Reports\Receiver(), 'endpoint_get_skus' ) );
 	}
 
 	/**

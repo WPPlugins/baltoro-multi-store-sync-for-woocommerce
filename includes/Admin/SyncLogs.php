@@ -52,7 +52,16 @@ class SyncLogs
             </h1>
             <p>
                 <?php esc_html_e('Historical record of synchronization events across your connected network.', 'baltoro-multi-store-sync-for-woocommerce'); ?>
+                <?php
+                $baltmu_days = max(1, (int) apply_filters('baltmu_log_retention_days', \Baltmu\Jobs\LogPruner::DEFAULT_LOG_DAYS));
+                echo esc_html(sprintf(
+                    /* translators: %d: number of days */
+                    _n('Entries are kept for %d day.', 'Entries are kept for %d days.', $baltmu_days, 'baltoro-multi-store-sync-for-woocommerce'),
+                    $baltmu_days
+                ));
+                ?>
             </p>
+            <?php ProUpgrade::hint(__('Keep up to a year of sync history, with the full data of every sync, in Baltoro MultiSync Pro.', 'baltoro-multi-store-sync-for-woocommerce')); ?>
 
             <form id="baltmu-logs-filter" method="post">
                 <input type="hidden" name="page" value="baltmu-logs" />

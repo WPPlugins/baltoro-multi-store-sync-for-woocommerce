@@ -62,8 +62,9 @@ function baltmu_uninstall_site()
         )
     );
 
-    // Per-user screen option of the Global Inventory screen.
+    // Per-user data: the old Global Inventory screen option and the dismissed Pro notice.
     delete_metadata('user', 0, 'baltmu_inventory_per_page', '', true);
+    delete_metadata('user', 0, 'baltmu_pro_notice_dismissed', '', true);
 
     if (function_exists('as_unschedule_all_actions')) {
         // Daily log clean-up, then every other queued sync job of the plugin.
