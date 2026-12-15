@@ -233,103 +233,118 @@ class Sites {
 
 		settings_errors( 'baltmu_sites' );
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Connected Secondary Stores', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h1>
+		<div class="wrap baltmu-wrap">
+			<?php
+			UI::header(
+				__( 'Connections', 'baltoro-multi-store-sync-for-woocommerce' ),
+				__( 'Secondary stores that receive products and stock from this store.', 'baltoro-multi-store-sync-for-woocommerce' )
+			);
+			?>
 
-			<table class="wp-list-table widefat fixed striped">
-				<thead>
-					<tr>
-						<th scope="col"><?php esc_html_e( 'Nickname', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Store URL', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Site ID', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Status', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Actions', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php if ( empty( $sites ) ) : ?>
+			<div class="baltmu-card baltmu-card--flush">
+				<div class="baltmu-card__head">
+					<div>
+						<h2 class="baltmu-card__title"><?php esc_html_e( 'Connected stores', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h2>
+						<p class="baltmu-card__desc"><?php esc_html_e( 'Use Test to check that a store can be reached and its signature is accepted.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
+					</div>
+				</div>
+				<table class="wp-list-table widefat fixed">
+					<thead>
 						<tr>
-							<td colspan="5"><?php esc_html_e( 'No secondary stores connected yet.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></td>
+							<th scope="col"><?php esc_html_e( 'Store', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Site ID', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
+							<th scope="col" class="baltmu-col-status"><?php esc_html_e( 'Status', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Actions', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
 						</tr>
-					<?php else : ?>
-						<?php foreach ( $sites as $site ) : ?>
-							<?php $is_active = ( 'active' === $site->status ); ?>
+					</thead>
+					<tbody>
+						<?php if ( empty( $sites ) ) : ?>
 							<tr>
-								<td><strong><?php echo esc_html( ! empty( $site->nickname ) ? $site->nickname : '—' ); ?></strong></td>
-								<td>
-									<?php echo esc_html( $site->url ); ?>
-									<?php if ( 0 !== strpos( strtolower( (string) $site->url ), 'https://' ) ) : ?>
-										<div class="notice notice-warning inline"><p><?php esc_html_e( 'Insecure http:// address: order and customer data to and from this store is not encrypted. Switch it to HTTPS.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p></div>
-									<?php endif; ?>
-								</td>
-								<td><code><?php echo esc_html( $site->api_key ); ?></code></td>
-								<td>
-									<span class="dashicons <?php echo esc_attr( $is_active ? 'dashicons-yes-alt' : 'dashicons-warning' ); ?>" style="color:<?php echo esc_attr( $is_active ? 'green' : '#dba617' ); ?>;" aria-hidden="true"></span>
-									<?php echo esc_html( ucfirst( $site->status ) ); ?>
-								</td>
-								<td>
-									<?php if ( $is_active ) : ?>
-										<button type="button" class="button baltmu-test-site-conn" data-site-id="<?php echo esc_attr( $site->id ); ?>" style="margin-right:5px;">
-											<?php esc_html_e( 'Test', 'baltoro-multi-store-sync-for-woocommerce' ); ?>
-										</button>
-									<?php endif; ?>
-									<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=baltmu-sites&action=edit&site=' . absint( $site->id ) ), 'baltmu_edit_site_' . absint( $site->id ) ) ); ?>" class="button" style="margin-right:5px;">
-										<?php esc_html_e( 'Edit', 'baltoro-multi-store-sync-for-woocommerce' ); ?>
-									</a>
-									<form method="post" style="display:inline;" class="baltmu-delete-site-form">
-										<?php wp_nonce_field( 'baltmu_manage_site' ); ?>
-										<input type="hidden" name="baltmu_action" value="delete_site">
-										<input type="hidden" name="site_id" value="<?php echo esc_attr( $site->id ); ?>">
-										<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Delete', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
-									</form>
-									<div class="baltmu-test-result" id="baltmu-test-result-<?php echo esc_attr( $site->id ); ?>" style="margin-top:5px; font-weight:bold; font-size:11px;" role="status"></div>
+								<td colspan="4" class="baltmu-empty">
+									<strong><?php esc_html_e( 'No Secondary stores connected yet', 'baltoro-multi-store-sync-for-woocommerce' ); ?></strong>
+									<?php esc_html_e( 'Create a connection key below to connect your first store.', 'baltoro-multi-store-sync-for-woocommerce' ); ?>
 								</td>
 							</tr>
-						<?php endforeach; ?>
-					<?php endif; ?>
-				</tbody>
-			</table>
-
-			<hr>
-
-			<h2><?php esc_html_e( 'Connect a Secondary Store', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h2>
-			<ol>
-				<li><?php esc_html_e( 'Click "Create connection key" and copy the key. It is shown only once, works once and expires after 15 minutes.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></li>
-				<li><?php esc_html_e( 'On the Secondary store, open Baltoro MultiSync > Settings, choose "Secondary Store", paste the key and click Connect.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></li>
-			</ol>
-			<p>
-				<button type="button" class="button button-primary" id="baltmu-create-invite"><?php esc_html_e( 'Create connection key', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
-			</p>
-			<div id="baltmu-invite-box" style="display:none; max-width:700px;">
-				<p>
-					<label for="baltmu-invite-key"><strong><?php esc_html_e( 'Connection key', 'baltoro-multi-store-sync-for-woocommerce' ); ?></strong></label><br>
-					<textarea id="baltmu-invite-key" class="large-text code" rows="3" readonly></textarea>
-				</p>
-				<p>
-					<button type="button" class="button" id="baltmu-copy-invite"><?php esc_html_e( 'Copy', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
-					<span class="description"><?php esc_html_e( 'Treat this key like a password until it has been used.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></span>
-				</p>
+						<?php else : ?>
+							<?php foreach ( $sites as $site ) : ?>
+								<?php $is_active = ( 'active' === $site->status ); ?>
+								<tr>
+									<td>
+										<strong><?php echo esc_html( ! empty( $site->nickname ) ? $site->nickname : (string) wp_parse_url( $site->url, PHP_URL_HOST ) ); ?></strong><br>
+										<span class="baltmu-muted"><?php echo esc_html( $site->url ); ?></span>
+										<?php if ( 0 !== strpos( strtolower( (string) $site->url ), 'https://' ) ) : ?>
+											<div class="notice notice-warning inline"><p><?php esc_html_e( 'Insecure http:// address: order and customer data to and from this store is not encrypted. Switch it to HTTPS.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p></div>
+										<?php endif; ?>
+									</td>
+									<td><code><?php echo esc_html( $site->api_key ); ?></code></td>
+									<td><?php UI::pill( $is_active ? 'success' : 'warning', ucfirst( (string) $site->status ) ); ?></td>
+									<td>
+										<div class="baltmu-actions">
+											<?php if ( $is_active ) : ?>
+												<button type="button" class="button baltmu-test-site-conn" data-site-id="<?php echo esc_attr( $site->id ); ?>"><?php esc_html_e( 'Test', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
+											<?php endif; ?>
+											<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=baltmu-sites&action=edit&site=' . absint( $site->id ) ), 'baltmu_edit_site_' . absint( $site->id ) ) ); ?>" class="button"><?php esc_html_e( 'Edit', 'baltoro-multi-store-sync-for-woocommerce' ); ?></a>
+											<form method="post" class="baltmu-delete-site-form">
+												<?php wp_nonce_field( 'baltmu_manage_site' ); ?>
+												<input type="hidden" name="baltmu_action" value="delete_site">
+												<input type="hidden" name="site_id" value="<?php echo esc_attr( $site->id ); ?>">
+												<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Delete', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
+											</form>
+										</div>
+										<div class="baltmu-test-result baltmu-result" id="baltmu-test-result-<?php echo esc_attr( $site->id ); ?>" role="status"></div>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</tbody>
+				</table>
 			</div>
-			<div id="baltmu-invite-error" style="color:#d63638; font-weight:bold;" role="status"></div>
 
-			<?php if ( $active_invites > 0 ) : ?>
-				<form method="post">
-					<?php wp_nonce_field( 'baltmu_manage_site' ); ?>
-					<input type="hidden" name="baltmu_action" value="revoke_invites">
+			<div class="baltmu-card">
+				<div class="baltmu-card__head">
+					<div>
+						<h2 class="baltmu-card__title"><?php esc_html_e( 'Connect a Secondary store', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h2>
+						<p class="baltmu-card__desc"><?php esc_html_e( 'Pairing uses a one-time key, so no passwords or API keys are copied between stores.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
+					</div>
+				</div>
+				<ol class="baltmu-steps">
+					<li><?php esc_html_e( 'Click "Create connection key" and copy the key. It is shown only once, works once and expires after 15 minutes.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></li>
+					<li><?php esc_html_e( 'On the Secondary store, open Baltoro MultiSync > Settings, choose "Secondary Store", paste the key and click Connect.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></li>
+				</ol>
+				<p>
+					<button type="button" class="button button-primary" id="baltmu-create-invite"><?php esc_html_e( 'Create connection key', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
+				</p>
+				<div id="baltmu-invite-box" class="baltmu-keybox" style="display:none;">
 					<p>
-						<?php
-						echo esc_html(
-							sprintf(
-								/* translators: %d: number of unused connection keys. */
-								_n( '%d unused connection key is still valid.', '%d unused connection keys are still valid.', $active_invites, 'baltoro-multi-store-sync-for-woocommerce' ),
-								$active_invites
-							)
-						);
-						?>
-						<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Revoke all', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
+						<label for="baltmu-invite-key"><strong><?php esc_html_e( 'Connection key', 'baltoro-multi-store-sync-for-woocommerce' ); ?></strong></label><br>
+						<textarea id="baltmu-invite-key" class="large-text code" rows="3" readonly></textarea>
 					</p>
-				</form>
-			<?php endif; ?>
+					<div class="baltmu-inline-actions">
+						<button type="button" class="button" id="baltmu-copy-invite"><?php esc_html_e( 'Copy', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
+						<span class="description"><?php esc_html_e( 'Treat this key like a password until it has been used.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></span>
+					</div>
+				</div>
+				<div id="baltmu-invite-error" class="baltmu-result baltmu-error" role="status"></div>
+
+				<?php if ( $active_invites > 0 ) : ?>
+					<form method="post">
+						<?php wp_nonce_field( 'baltmu_manage_site' ); ?>
+						<input type="hidden" name="baltmu_action" value="revoke_invites">
+						<p class="baltmu-inline-actions">
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: %d: number of unused connection keys. */
+									_n( '%d unused connection key is still valid.', '%d unused connection keys are still valid.', $active_invites, 'baltoro-multi-store-sync-for-woocommerce' ),
+									$active_invites
+								)
+							);
+							?>
+							<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Revoke all', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
+						</p>
+					</form>
+				<?php endif; ?>
+			</div>
 		</div>
 		<?php
 	}
@@ -342,15 +357,21 @@ class Sites {
 	private function render_edit_site_page( $site ) {
 		settings_errors( 'baltmu_sites' );
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Edit Connection', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h1>
-			<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=baltmu-sites' ) ); ?>">&larr; <?php esc_html_e( 'Back to Network', 'baltoro-multi-store-sync-for-woocommerce' ); ?></a></p>
+		<div class="wrap baltmu-wrap">
+			<?php
+			UI::header(
+				__( 'Edit connection', 'baltoro-multi-store-sync-for-woocommerce' ),
+				'',
+				'<a class="button" href="' . esc_url( admin_url( 'admin.php?page=baltmu-sites' ) ) . '">' . esc_html__( 'Back to Connections', 'baltoro-multi-store-sync-for-woocommerce' ) . '</a>'
+			);
+			?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=baltmu-sites' ) ); ?>">
 				<?php wp_nonce_field( 'baltmu_manage_site' ); ?>
 				<input type="hidden" name="baltmu_action" value="edit_site">
 				<input type="hidden" name="site_id" value="<?php echo esc_attr( $site->id ); ?>">
 
+				<div class="baltmu-card">
 				<table class="form-table" role="presentation">
 					<tbody>
 						<tr>
@@ -379,6 +400,7 @@ class Sites {
 					</tbody>
 				</table>
 				<?php submit_button( __( 'Update Connection', 'baltoro-multi-store-sync-for-woocommerce' ) ); ?>
+				</div>
 			</form>
 		</div>
 		<?php

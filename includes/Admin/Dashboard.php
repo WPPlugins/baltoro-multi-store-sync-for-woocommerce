@@ -115,153 +115,146 @@ class Dashboard
         $dlq_count       = isset($dashboard_data['dlq_count']) ? (int) $dashboard_data['dlq_count'] : 0;
         $recent_logs     = (isset($dashboard_data['recent_logs']) && is_array($dashboard_data['recent_logs'])) ? $dashboard_data['recent_logs'] : array();
 
+        $has_trouble = ($failed_actions > 0 || $dlq_count > 0);
         ?>
-        <div class="wrap">
-            <h1>
-                <?php esc_html_e('Baltoro MultiSync Network Dashboard', 'baltoro-multi-store-sync-for-woocommerce'); ?> <span
-                    style="font-size: 16px; font-weight: normal; color: #646970; vertical-align: middle;">v<?php echo esc_html(BALTMU_VERSION); ?></span>
-            </h1>
-            <p class="description">
-                <?php esc_html_e('Overview of your Baltoro MultiSync operations.', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-            </p>
+        <div class="wrap baltmu-wrap">
+            <?php
+            UI::header(
+                __('Network dashboard', 'baltoro-multi-store-sync-for-woocommerce'),
+                __('Products, stock and orders across your connected stores.', 'baltoro-multi-store-sync-for-woocommerce')
+            );
+            ?>
 
-            <div style="display: flex; gap: 20px; margin-top: 20px;">
-                <!-- Stat Block 1 -->
-                <div
-                    style="background: #fff; padding: 20px; border: 1px solid #ccd0d4; box-shadow: 0 1px 1px rgba(0,0,0,.04); min-width: 250px;">
-                    <h3 style="margin-top:0;">
-                        <?php esc_html_e('Active Nodes', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                    </h3>
-                    <p style="font-size: 36px; margin: 0; font-weight: 600; color: #2271b1;">
-                        <?php echo esc_html($active_sites ?: 0); ?>
-                    </p>
-                    <p style="margin-bottom:0;"><a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-sites')); ?>">
-                            <?php esc_html_e('Manage Connections', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                        </a></p>
-                </div>
-
-                <!-- Stat Block 2 -->
-                <div
-                    style="background: #fff; padding: 20px; border: 1px solid #ccd0d4; box-shadow: 0 1px 1px rgba(0,0,0,.04); min-width: 250px;">
-                    <h3 style="margin-top:0;">
-                        <?php esc_html_e('Queue Health', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                    </h3>
-                    <p style="font-size: 36px; margin: 0; font-weight: 600; color: #d63638;">
-                        <?php echo esc_html($failed_actions ?: 0); ?> <span
-                            style="font-size: 16px; font-weight: normal; color: #50575e;">
-                            <?php esc_html_e('failed jobs', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                        </span>
-                    </p>
-                    <p style="margin-bottom:0; color: #646970;">
-                        <?php echo esc_html($pending_actions ?: 0); ?>
-                        <?php esc_html_e('background jobs pending delivery.', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                    </p>
-                </div>
-
-                <!-- Stat Block 3 -->
-                <div
-                    style="background: #fff; padding: 20px; border: 1px solid #ccd0d4; box-shadow: 0 1px 1px rgba(0,0,0,.04); min-width: 250px;">
-                    <h3 style="margin-top:0;">
-                        <?php esc_html_e('Dead Letter Queue', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                    </h3>
-                    <p style="font-size: 36px; margin: 0; font-weight: 600; color: #8a2424;">
-                        <?php echo esc_html($dlq_count ?: 0); ?> <span
-                            style="font-size: 16px; font-weight: normal; color: #50575e;">
-                            <?php esc_html_e('permanently failed payloads', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                        </span>
-                    </p>
-                    <p style="margin-bottom:0;"><a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-dlq')); ?>">
-                            <?php esc_html_e('Review Dropped Payloads', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                        </a></p>
-                </div>
-
-                <!-- Stat Block 4: Support -->
-                <div
-                    style="background: #fff; padding: 20px; border: 1px solid #ccd0d4; box-shadow: 0 1px 1px rgba(0,0,0,.04); min-width: 250px;">
-                    <h3 style="margin-top:0;">
-                        <?php esc_html_e('Support', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                    </h3>
-                    <p style="font-size: 14px; margin: 0; color: #50575e; line-height: 1.4;">
-                        <?php esc_html_e('Need assistance or want to report an issue? We are here to help.', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                    </p>
-                    <p style="margin-bottom:0; margin-top: 15px;"><a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/baltoro-multi-store-sync-for-woocommerce/' ); ?>" target="_blank"
-                            class="button">
-                            <?php esc_html_e('Contact Support', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                        </a></p>
+            <div class="baltmu-card baltmu-card--flush">
+                <div class="baltmu-stats">
+                    <div class="baltmu-stat">
+                        <div class="baltmu-stat__label"><?php esc_html_e('Connected stores', 'baltoro-multi-store-sync-for-woocommerce'); ?></div>
+                        <div class="baltmu-stat__value"><?php echo esc_html(number_format_i18n($active_sites)); ?></div>
+                        <p class="baltmu-stat__meta"><a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-sites')); ?>"><?php esc_html_e('Manage connections', 'baltoro-multi-store-sync-for-woocommerce'); ?></a></p>
+                    </div>
+                    <div class="baltmu-stat">
+                        <div class="baltmu-stat__label">
+                            <?php esc_html_e('Background jobs', 'baltoro-multi-store-sync-for-woocommerce'); ?>
+                            <?php
+                            if ($failed_actions > 0) {
+                                /* translators: %s: number of failed background jobs. */
+                                UI::pill('danger', sprintf(_n('%s failed', '%s failed', $failed_actions, 'baltoro-multi-store-sync-for-woocommerce'), number_format_i18n($failed_actions)));
+                            }
+                            ?>
+                        </div>
+                        <div class="baltmu-stat__value"><?php echo esc_html(number_format_i18n($pending_actions)); ?></div>
+                        <p class="baltmu-stat__meta"><?php echo esc_html(_n('Waiting to be sent', 'Waiting to be sent', $pending_actions, 'baltoro-multi-store-sync-for-woocommerce')); ?></p>
+                    </div>
+                    <div class="baltmu-stat">
+                        <div class="baltmu-stat__label"><?php esc_html_e('Failed jobs queue', 'baltoro-multi-store-sync-for-woocommerce'); ?></div>
+                        <div class="baltmu-stat__value<?php echo $dlq_count > 0 ? ' is-danger' : ''; ?>"><?php echo esc_html(number_format_i18n($dlq_count)); ?></div>
+                        <p class="baltmu-stat__meta">
+                            <?php if ($dlq_count > 0) : ?>
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-dlq')); ?>"><?php esc_html_e('Review and retry', 'baltoro-multi-store-sync-for-woocommerce'); ?></a>
+                            <?php else : ?>
+                                <?php esc_html_e('Nothing needs attention', 'baltoro-multi-store-sync-for-woocommerce'); ?>
+                            <?php endif; ?>
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <hr style="margin: 30px 0;">
-
-            <h2>
-                <?php esc_html_e('Recent Activity Logs', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-            </h2>
-            <table class="wp-list-table widefat fixed striped">
-                <thead>
-                    <tr>
-                        <th>
-                            <?php esc_html_e('Date', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                        </th>
-                        <th>
-                            <?php esc_html_e('Event', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                        </th>
-                        <th>
-                            <?php esc_html_e('Target Site', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                        </th>
-                        <th>
-                            <?php esc_html_e('Status', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (empty($recent_logs)): ?>
-                        <tr>
-                            <td colspan="4">
-                                <?php esc_html_e('No recent sync events logged.', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                            </td>
-                        </tr>
-                    <?php else: ?>
-                        <?php foreach ($recent_logs as $log): ?>
+            <div class="baltmu-grid">
+                <div class="baltmu-card baltmu-card--flush">
+                    <div class="baltmu-card__head">
+                        <div>
+                            <h2 class="baltmu-card__title"><?php esc_html_e('Recent activity', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
+                            <p class="baltmu-card__desc"><?php esc_html_e('The last five sync events sent or received by this store.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+                        </div>
+                        <?php if ($has_trouble) : ?>
+                            <?php UI::pill('warning', __('Needs attention', 'baltoro-multi-store-sync-for-woocommerce')); ?>
+                        <?php elseif ($active_sites > 0) : ?>
+                            <?php UI::pill('success', __('Healthy', 'baltoro-multi-store-sync-for-woocommerce')); ?>
+                        <?php endif; ?>
+                    </div>
+                    <table class="wp-list-table widefat fixed">
+                        <thead>
                             <tr>
-                                <td>
-                                    <?php echo esc_html($log->created_at); ?>
-                                </td>
-                                <td><strong>
-                                        <?php echo esc_html($log->event_type); ?>
-                                    </strong></td>
-                                <td>
-                                    <?php
-                                    if (!empty($log->nickname)) {
-                                        echo '<strong>' . esc_html($log->nickname) . '</strong>';
-                                    } elseif (!empty($log->url)) {
-                                        echo '<code>' . esc_html($log->url) . '</code>';
-                                    } else {
-                                        echo '<code>' . esc_html(sprintf(/* translators: %s: site ID */ __('ID: %s', 'baltoro-multi-store-sync-for-woocommerce'), $log->target_site_id)) . '</code>';
-                                    }
-                                    ?>
-                                </td>
-                                <td>
-                                    <?php if ('success' === $log->status): ?>
-                                        <span style="color: green;">
-                                            <?php esc_html_e('Success', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                                        </span>
-                                    <?php else: ?>
-                                        <span style="color: red;">
-                                            <?php echo esc_html($log->status); ?>
-                                        </span>
-                                        <br><small>
-                                            <?php echo esc_html($log->error_message); ?>
-                                        </small>
-                                    <?php endif; ?>
-                                </td>
+                                <th scope="col"><?php esc_html_e('Event', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
+                                <th scope="col"><?php esc_html_e('Store', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
+                                <th scope="col"><?php esc_html_e('Status', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
+                                <th scope="col"><?php esc_html_e('Date', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
                             </tr>
-                        <?php endforeach; ?>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($recent_logs)) : ?>
+                                <tr>
+                                    <td colspan="4" class="baltmu-empty">
+                                        <strong><?php esc_html_e('No sync activity yet', 'baltoro-multi-store-sync-for-woocommerce'); ?></strong>
+                                        <?php esc_html_e('Product, stock and order syncs appear here as soon as they run.', 'baltoro-multi-store-sync-for-woocommerce'); ?>
+                                    </td>
+                                </tr>
+                            <?php else : ?>
+                                <?php foreach ($recent_logs as $log) : ?>
+                                    <tr>
+                                        <td><strong><?php echo esc_html(UI::event_label($log->event_type)); ?></strong></td>
+                                        <td>
+                                            <?php
+                                            if (!empty($log->nickname)) {
+                                                echo esc_html($log->nickname);
+                                            } elseif (!empty($log->url)) {
+                                                echo esc_html((string) wp_parse_url($log->url, PHP_URL_HOST));
+                                            } elseif (!empty($log->target_site_id)) {
+                                                /* translators: %s: site ID */
+                                                echo esc_html(sprintf(__('Store #%s', 'baltoro-multi-store-sync-for-woocommerce'), $log->target_site_id));
+                                            } else {
+                                                echo '<span class="baltmu-muted">&mdash;</span>';
+                                            }
+                                            ?>
+                                        </td>
+                                        <td>
+                                            <?php
+                                            if ('success' === $log->status) {
+                                                UI::pill('success', __('Success', 'baltoro-multi-store-sync-for-woocommerce'));
+                                            } elseif ('skipped' === $log->status) {
+                                                UI::pill('warning', __('Skipped', 'baltoro-multi-store-sync-for-woocommerce'));
+                                            } else {
+                                                UI::pill('danger', ucfirst((string) $log->status));
+                                                if (!empty($log->error_message)) {
+                                                    echo '<br><small>' . esc_html($log->error_message) . '</small>';
+                                                }
+                                            }
+                                            ?>
+                                        </td>
+                                        <td class="baltmu-muted"><?php echo esc_html($log->created_at); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                    <div class="baltmu-card__foot">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-logs')); ?>" class="button"><?php esc_html_e('View all sync logs', 'baltoro-multi-store-sync-for-woocommerce'); ?></a>
+                    </div>
+                </div>
+
+                <div class="baltmu-stack">
+                    <?php if (0 === $active_sites) : ?>
+                        <div class="baltmu-card">
+                            <h2 class="baltmu-card__title"><?php esc_html_e('Connect your first store', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
+                            <p class="baltmu-card__desc"><?php esc_html_e('Create a one-time connection key here, then paste it on the Secondary store. Products and stock start syncing straight away.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+                            <p class="baltmu-card__action"><a class="button button-primary" href="<?php echo esc_url(admin_url('admin.php?page=baltmu-sites')); ?>"><?php esc_html_e('Create connection key', 'baltoro-multi-store-sync-for-woocommerce'); ?></a></p>
+                        </div>
                     <?php endif; ?>
-                </tbody>
-            </table>
-            <p><a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-logs')); ?>" class="button">
-                    <?php esc_html_e('View All Logs', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                </a></p>
+
+                    <div class="baltmu-card">
+                        <h2 class="baltmu-card__title"><?php esc_html_e('Shortcuts', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
+                        <ul class="baltmu-links baltmu-links--card">
+                            <li><a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-sites')); ?>"><span class="dashicons dashicons-networking" aria-hidden="true"></span><?php esc_html_e('Connections', 'baltoro-multi-store-sync-for-woocommerce'); ?></a></li>
+                            <li><a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-logs')); ?>"><span class="dashicons dashicons-list-view" aria-hidden="true"></span><?php esc_html_e('Sync logs', 'baltoro-multi-store-sync-for-woocommerce'); ?></a></li>
+                            <li><a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-dlq')); ?>"><span class="dashicons dashicons-backup" aria-hidden="true"></span><?php esc_html_e('Failed jobs', 'baltoro-multi-store-sync-for-woocommerce'); ?><?php if ($dlq_count > 0) { echo '<span class="baltmu-links__count">'; UI::pill('danger', number_format_i18n($dlq_count)); echo '</span>'; } ?></a></li>
+                            <li><a href="<?php echo esc_url(admin_url('admin.php?page=baltmu-settings')); ?>"><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><?php esc_html_e('Settings', 'baltoro-multi-store-sync-for-woocommerce'); ?></a></li>
+                            <li><a href="<?php echo esc_url('https://wordpress.org/support/plugin/baltoro-multi-store-sync-for-woocommerce/'); ?>" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-sos" aria-hidden="true"></span><?php esc_html_e('Get support', 'baltoro-multi-store-sync-for-woocommerce'); ?><span class="screen-reader-text"><?php esc_html_e('(opens in a new tab)', 'baltoro-multi-store-sync-for-woocommerce'); ?></span></a></li>
+                        </ul>
+                    </div>
+
+                    <?php ProUpgrade::sidebar_card(); ?>
+                </div>
+            </div>
         </div>
         <?php
     }

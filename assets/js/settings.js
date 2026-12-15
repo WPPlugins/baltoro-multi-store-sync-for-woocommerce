@@ -11,7 +11,7 @@
 	var i18n = cfg.i18n || {};
 
 	function showResult( $el, ok, message ) {
-		$el.empty().css( 'color', ok ? 'green' : 'red' );
+		$el.empty().css( 'color', ok ? '#047857' : '#b91c1c' );
 		$( '<span/>' )
 			.addClass( 'dashicons ' + ( ok ? 'dashicons-yes-alt' : 'dashicons-no' ) )
 			.attr( 'aria-hidden', 'true' )
@@ -22,12 +22,12 @@
 
 	function speedLabel( ms ) {
 		if ( ms > 500 ) {
-			return { color: 'red', label: i18n.slow };
+			return { color: '#b91c1c', label: i18n.slow };
 		}
 		if ( ms > 200 ) {
-			return { color: 'orange', label: i18n.medium };
+			return { color: '#92400e', label: i18n.medium };
 		}
-		return { color: 'green', label: i18n.fast };
+		return { color: '#047857', label: i18n.fast };
 	}
 
 	$( function () {

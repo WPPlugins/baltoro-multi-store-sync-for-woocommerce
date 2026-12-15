@@ -257,73 +257,111 @@ class Settings {
 
 		$node_type = \Baltmu\Utils\Cache::get_option( 'baltmu_node_type', '' );
 		$site_id   = Authenticator::get_local_site_id();
+		$roles     = array(
+			'primary'   => array(
+				__( 'Primary store (hub)', 'baltoro-multi-store-sync-for-woocommerce' ),
+				__( 'The source of truth. Products and stock are sent from here to every connected store, and orders come back here.', 'baltoro-multi-store-sync-for-woocommerce' ),
+			),
+			'secondary' => array(
+				__( 'Secondary store', 'baltoro-multi-store-sync-for-woocommerce' ),
+				__( 'Receives products and stock from the Primary and sends its orders back to it.', 'baltoro-multi-store-sync-for-woocommerce' ),
+			),
+		);
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Multi-Site Sync Settings', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h1>
+		<div class="wrap baltmu-wrap">
+			<?php
+			UI::header(
+				__( 'Settings', 'baltoro-multi-store-sync-for-woocommerce' ),
+				__( 'Choose this store\'s role and manage its connection.', 'baltoro-multi-store-sync-for-woocommerce' )
+			);
+			?>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'baltmu_settings_group' ); ?>
 
-				<table class="form-table" role="presentation">
-					<tbody>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Node Type', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-							<td>
-								<fieldset>
-									<label>
-										<input type="radio" name="baltmu_node_type" value="primary" <?php checked( $node_type, 'primary' ); ?> required>
-										<?php esc_html_e( 'Primary Store (Hub)', 'baltoro-multi-store-sync-for-woocommerce' ); ?>
-									</label><br>
-									<label>
-										<input type="radio" name="baltmu_node_type" value="secondary" <?php checked( $node_type, 'secondary' ); ?> required>
-										<?php esc_html_e( 'Secondary Store (Node)', 'baltoro-multi-store-sync-for-woocommerce' ); ?>
+				<div class="baltmu-card baltmu-card--flush">
+					<div class="baltmu-section">
+						<div>
+							<h2 class="baltmu-section__label"><?php esc_html_e( 'Store role', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h2>
+							<p class="baltmu-section__hint"><?php esc_html_e( 'One store is the Primary. Every other store is a Secondary.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
+						</div>
+						<div class="baltmu-section__body">
+							<fieldset class="baltmu-choices">
+								<legend class="screen-reader-text"><?php esc_html_e( 'Store role', 'baltoro-multi-store-sync-for-woocommerce' ); ?></legend>
+								<?php foreach ( $roles as $value => $role ) : ?>
+									<label class="baltmu-choice">
+										<input type="radio" name="baltmu_node_type" value="<?php echo esc_attr( $value ); ?>" <?php checked( $node_type, $value ); ?> required>
+										<span>
+											<span class="baltmu-choice__title"><?php echo esc_html( $role[0] ); ?></span>
+											<span class="baltmu-choice__desc"><?php echo esc_html( $role[1] ); ?></span>
+										</span>
 									</label>
-									<p class="description">
-										<?php esc_html_e( 'Primary stores broadcast inventory and products. Secondary stores sync orders up to the primary.', 'baltoro-multi-store-sync-for-woocommerce' ); ?>
-									</p>
-								</fieldset>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Site ID', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-							<td>
-								<code><?php echo esc_html( $site_id ); ?></code>
-								<p class="description"><?php esc_html_e( 'Identifies this store to the stores it is paired with. It is not a secret.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Pro Add-on', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-							<td>
-								<p class="description">
-									<?php esc_html_e( 'Baltoro MultiSync is free and fully functional on its own, with no limit on the number of connected stores. A separate, paid add-on, Baltoro MultiSync Pro, adds: two-way inventory reconciliation (stock changes made on a Secondary are pushed to the Primary), priority sync queueing, and detailed payload logs.', 'baltoro-multi-store-sync-for-woocommerce' ); ?>
-									<a href="<?php echo esc_url( 'https://baltorotech.com/multisync' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Learn more', 'baltoro-multi-store-sync-for-woocommerce' ); ?></a>
-								</p>
-							</td>
-						</tr>
-						<?php if ( 'secondary' === $node_type || '' === $node_type ) : ?>
-							<tr>
-								<th scope="row"><?php esc_html_e( 'Primary Hub', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-								<td><?php $this->render_primary_connection(); ?></td>
-							</tr>
-						<?php elseif ( 'primary' === $node_type ) : ?>
-							<tr>
-								<th scope="row"><?php esc_html_e( 'Secondary Stores', 'baltoro-multi-store-sync-for-woocommerce' ); ?></th>
-								<td>
-									<p class="description">
-										<?php
-										printf(
-											/* translators: %s: link to the Connections page. */
-											esc_html__( 'To connect a Secondary store, create a connection key on the %s page.', 'baltoro-multi-store-sync-for-woocommerce' ),
-											'<a href="' . esc_url( admin_url( 'admin.php?page=baltmu-sites' ) ) . '">' . esc_html__( 'Connections', 'baltoro-multi-store-sync-for-woocommerce' ) . '</a>'
-										);
-										?>
-									</p>
-								</td>
-							</tr>
-						<?php endif; ?>
-					</tbody>
-				</table>
+								<?php endforeach; ?>
+							</fieldset>
+						</div>
+					</div>
 
-				<?php submit_button(); ?>
+					<div class="baltmu-section">
+						<div>
+							<h2 class="baltmu-section__label"><?php esc_html_e( 'Site ID', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h2>
+							<p class="baltmu-section__hint"><?php esc_html_e( 'Identifies this store to the stores it is paired with. It is not a secret.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
+						</div>
+						<div class="baltmu-section__body">
+							<span class="baltmu-code"><?php echo esc_html( $site_id ); ?></span>
+						</div>
+					</div>
+
+					<?php if ( 'secondary' === $node_type || '' === $node_type ) : ?>
+						<div class="baltmu-section">
+							<div>
+								<h2 class="baltmu-section__label"><?php esc_html_e( 'Primary store', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h2>
+								<p class="baltmu-section__hint"><?php esc_html_e( 'The hub this store receives products and stock from.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
+							</div>
+							<div class="baltmu-section__body"><?php $this->render_primary_connection(); ?></div>
+						</div>
+					<?php elseif ( 'primary' === $node_type ) : ?>
+						<div class="baltmu-section">
+							<div>
+								<h2 class="baltmu-section__label"><?php esc_html_e( 'Secondary stores', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h2>
+								<p class="baltmu-section__hint"><?php esc_html_e( 'Stores that receive products and stock from this one.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
+							</div>
+							<div class="baltmu-section__body">
+								<p>
+									<?php
+									printf(
+										/* translators: %s: link to the Connections page. */
+										esc_html__( 'To connect a Secondary store, create a connection key on the %s page.', 'baltoro-multi-store-sync-for-woocommerce' ),
+										'<a href="' . esc_url( admin_url( 'admin.php?page=baltmu-sites' ) ) . '">' . esc_html__( 'Connections', 'baltoro-multi-store-sync-for-woocommerce' ) . '</a>'
+									);
+									?>
+								</p>
+							</div>
+						</div>
+					<?php endif; ?>
+
+					<div class="baltmu-section">
+						<div>
+							<h2 class="baltmu-section__label"><?php esc_html_e( 'Baltoro MultiSync Pro', 'baltoro-multi-store-sync-for-woocommerce' ); ?></h2>
+							<p class="baltmu-section__hint"><?php esc_html_e( 'Optional paid add-on.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
+						</div>
+						<div class="baltmu-section__body">
+							<?php if ( ProUpgrade::is_pro_active() ) : ?>
+								<p><?php UI::pill( 'success', __( 'Pro is installed', 'baltoro-multi-store-sync-for-woocommerce' ) ); ?></p>
+								<p>
+									<a href="<?php echo esc_url( admin_url( 'admin.php?page=baltmu-pro' ) ); ?>"><?php esc_html_e( 'Open Pro settings', 'baltoro-multi-store-sync-for-woocommerce' ); ?></a>
+								</p>
+							<?php else : ?>
+								<p><?php esc_html_e( 'This plugin is free and fully functional, with no limit on the number of connected stores. Pro adds per-store titles, prices, content, images and SEO, store selection per product, Global Inventory, Reports, two-way stock sync, a priority sync queue, bulk retry and up to a year of sync history.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
+								<p>
+									<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . ProUpgrade::PAGE_SLUG ) ); ?>"><?php esc_html_e( 'See what Pro adds', 'baltoro-multi-store-sync-for-woocommerce' ); ?></a>
+								</p>
+							<?php endif; ?>
+						</div>
+					</div>
+
+					<div class="baltmu-submit">
+						<?php submit_button( __( 'Save changes', 'baltoro-multi-store-sync-for-woocommerce' ), 'primary', 'submit', false ); ?>
+					</div>
+				</div>
 			</form>
 		</div>
 		<?php
@@ -338,37 +376,35 @@ class Settings {
 		if ( $primary_url && Pairing::get_primary_site() ) {
 			$nickname = \Baltmu\Utils\Cache::get_option( 'baltmu_primary_nickname', '' );
 			?>
-			<p>
-				<span class="dashicons dashicons-yes-alt" style="color:green;" aria-hidden="true"></span>
-				<?php esc_html_e( 'Connected to:', 'baltoro-multi-store-sync-for-woocommerce' ); ?>
-				<strong><?php echo esc_html( $nickname ? $nickname : wp_parse_url( $primary_url, PHP_URL_HOST ) ); ?></strong>
-				(<code><?php echo esc_html( $primary_url ); ?></code>)
-			</p>
+			<div class="baltmu-connected">
+				<?php UI::pill( 'success', __( 'Connected', 'baltoro-multi-store-sync-for-woocommerce' ) ); ?>
+				<strong><?php echo esc_html( $nickname ? $nickname : (string) wp_parse_url( $primary_url, PHP_URL_HOST ) ); ?></strong>
+				<code><?php echo esc_html( $primary_url ); ?></code>
+			</div>
 			<?php if ( 0 !== strpos( strtolower( (string) $primary_url ), 'https://' ) ) : ?>
 				<div class="notice notice-warning inline">
 					<p><?php esc_html_e( 'Warning: the Primary store uses an insecure http:// address. Order data, including customer names and addresses, is sent without encryption. Switch the Primary to HTTPS and pair the stores again.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></p>
 				</div>
 			<?php endif; ?>
-			<p>
-				<button type="button" class="button button-secondary" id="baltmu-test-primary-conn"><?php esc_html_e( 'Test Connection to Hub', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
-				<button type="button" class="button button-link-delete" id="baltmu-disconnect-hub" style="margin-left:10px;"><?php esc_html_e( 'Disconnect from Hub', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
-				<span id="baltmu-test-primary-result" style="margin-left:10px; font-weight:bold;" role="status"></span>
-			</p>
+			<div class="baltmu-inline-actions">
+				<button type="button" class="button" id="baltmu-test-primary-conn"><?php esc_html_e( 'Test Connection to Hub', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
+				<button type="button" class="button button-link-delete" id="baltmu-disconnect-hub"><?php esc_html_e( 'Disconnect from Hub', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
+				<span id="baltmu-test-primary-result" class="baltmu-result" role="status"></span>
+			</div>
 			<?php
 			return;
 		}
 		?>
-		<p class="description">
-			<?php esc_html_e( 'On the Primary store, go to Baltoro MultiSync > Connections and click "Create connection key". Paste the key here within 15 minutes. Each key works once.', 'baltoro-multi-store-sync-for-woocommerce' ); ?>
-		</p>
-		<p>
-			<label for="baltmu-connection-key" class="screen-reader-text"><?php esc_html_e( 'Connection key', 'baltoro-multi-store-sync-for-woocommerce' ); ?></label>
-			<textarea id="baltmu-connection-key" class="large-text code" rows="3" autocomplete="off" spellcheck="false" placeholder="BALTMU1...."></textarea>
-		</p>
-		<p>
+		<ol class="baltmu-steps">
+			<li><?php esc_html_e( 'On the Primary store, open Baltoro MultiSync > Connections and click "Create connection key".', 'baltoro-multi-store-sync-for-woocommerce' ); ?></li>
+			<li><?php esc_html_e( 'Paste the key below within 15 minutes and click Connect. Each key works once.', 'baltoro-multi-store-sync-for-woocommerce' ); ?></li>
+		</ol>
+		<label for="baltmu-connection-key" class="screen-reader-text"><?php esc_html_e( 'Connection key', 'baltoro-multi-store-sync-for-woocommerce' ); ?></label>
+		<textarea id="baltmu-connection-key" class="large-text code" rows="3" autocomplete="off" spellcheck="false" placeholder="BALTMU1...."></textarea>
+		<div class="baltmu-inline-actions">
 			<button type="button" class="button button-primary" id="baltmu-connect-with-key"><?php esc_html_e( 'Connect', 'baltoro-multi-store-sync-for-woocommerce' ); ?></button>
-			<span id="baltmu-connect-result" style="margin-left:10px; font-weight:bold;" role="status"></span>
-		</p>
+			<span id="baltmu-connect-result" class="baltmu-result" role="status"></span>
+		</div>
 		<?php
 	}
 }

@@ -117,50 +117,107 @@ class ProUpgrade
     }
 
     /**
-     * Features the add-on adds, for the page and the readme.
+     * What Pro adds, in three groups: [icon, group title, [[feature, description], ...]].
      *
-     * @return array List of [title, description].
+     * @return array
      */
-    public static function features()
+    public static function feature_groups()
     {
         return array(
             array(
-                __('Different titles and prices per store', 'baltoro-multi-store-sync-for-woocommerce'),
-                __('Sell the same product under a different name and price on each store, for example per region, brand or wholesale store. Set it once on the Primary.', 'baltoro-multi-store-sync-for-woocommerce'),
+                'dashicons-store',
+                __('A storefront per store', 'baltoro-multi-store-sync-for-woocommerce'),
+                array(
+                    array(
+                        __('Own title and price on each store', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('Sell the same product under a different name and price per region, brand or wholesale store.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                    array(
+                        __('Own content, images and SEO', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('Description, short description, URL slug, categories, tags, images, SEO title and description per store.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                    array(
+                        __('Variation prices per store', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('Regular and sale prices for each variation, set per store.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                    array(
+                        __('Choose which stores get each product', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('Keep wholesale-only or region-only items off the other stores.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                ),
             ),
             array(
-                __('Different product details per store', 'baltoro-multi-store-sync-for-woocommerce'),
-                __('From the Primary, give each store its own product title, regular and sale price, description, short description, URL slug, categories, tags, images, SEO title and description, and variation prices.', 'baltoro-multi-store-sync-for-woocommerce'),
+                'dashicons-visibility',
+                __('See every store at once', 'baltoro-multi-store-sync-for-woocommerce'),
+                array(
+                    array(
+                        __('Global Inventory', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('Stock of every SKU on every store in one table, with a mismatches filter and Force Sync.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                    array(
+                        __('SKU audit', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('Find products without SKUs or with duplicates, and fill them in with one click.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                    array(
+                        __('Missing products report', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('See which products have not reached which store.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                ),
             ),
             array(
-                __('Choose which stores get each product', 'baltoro-multi-store-sync-for-woocommerce'),
-                __('Keep a product off some stores, for example wholesale-only or region-only items.', 'baltoro-multi-store-sync-for-woocommerce'),
-            ),
-            array(
-                __('Global Inventory', 'baltoro-multi-store-sync-for-woocommerce'),
-                __('One table with the stock of every SKU on every store, a mismatches filter and a Force Sync button.', 'baltoro-multi-store-sync-for-woocommerce'),
-            ),
-            array(
-                __('Reports', 'baltoro-multi-store-sync-for-woocommerce'),
-                __('SKU audit with a one-click SKU generator, and a report of products missing on each store.', 'baltoro-multi-store-sync-for-woocommerce'),
-            ),
-            array(
-                __('Two-way stock sync', 'baltoro-multi-store-sync-for-woocommerce'),
-                __('Stock edits made on a Secondary reach the Primary and every other store, plus a scheduled check that corrects drift.', 'baltoro-multi-store-sync-for-woocommerce'),
-            ),
-            array(
-                __('Bulk retry of failed jobs', 'baltoro-multi-store-sync-for-woocommerce'),
-                __('Send many failed jobs again in one click after a store was offline.', 'baltoro-multi-store-sync-for-woocommerce'),
-            ),
-            array(
-                __('Longer history and payload logs', 'baltoro-multi-store-sync-for-woocommerce'),
-                __('Keep sync logs for up to a year (7 days here) and see the exact data sent with every sync.', 'baltoro-multi-store-sync-for-woocommerce'),
-            ),
-            array(
-                __('Priority sync queue', 'baltoro-multi-store-sync-for-woocommerce'),
-                __('Orders, low stock and cancellations go first when many jobs are waiting.', 'baltoro-multi-store-sync-for-woocommerce'),
+                'dashicons-shield',
+                __('Stock you can trust', 'baltoro-multi-store-sync-for-woocommerce'),
+                array(
+                    array(
+                        __('Two-way stock sync', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('Stock edits made on a Secondary reach the Primary and every other store.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                    array(
+                        __('Scheduled stock check', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('A regular check finds stock that drifted apart and corrects it.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                    array(
+                        __('Priority sync queue', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('Orders, low stock and cancellations go first when many jobs are waiting.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                    array(
+                        __('Bulk retry and a year of logs', 'baltoro-multi-store-sync-for-woocommerce'),
+                        __('Retry many failed jobs at once, keep sync history for up to a year and see the data of every sync.', 'baltoro-multi-store-sync-for-woocommerce'),
+                    ),
+                ),
             ),
         );
+    }
+
+    /**
+     * Pro plans shown on the page: [stores, yearly price, checkout URL].
+     *
+     * @return array
+     */
+    public static function plans()
+    {
+        $plans = array(
+            array(3, '$99.99'),
+            array(10, '$239.99'),
+            array(25, '$499.98'),
+        );
+
+        /**
+         * Filters the Pro plans shown on the Upgrade to Pro page.
+         *
+         * @param array $plans List of [number of stores, yearly price as text].
+         */
+        $plans = (array) apply_filters('baltmu_pro_plans', $plans);
+
+        $out = array();
+        foreach ($plans as $plan) {
+            if (!is_array($plan) || count($plan) < 2) {
+                continue;
+            }
+            $stores = absint($plan[0]);
+            $out[]  = array($stores, (string) $plan[1], add_query_arg('licenses', $stores, self::url()));
+        }
+        return $out;
     }
 
     /**
@@ -199,12 +256,60 @@ class ProUpgrade
     private static function cell($value)
     {
         if (true === $value) {
-            echo '<span class="dashicons dashicons-yes" style="color:#008a20" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__('Included', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
+            echo '<span class="baltmu-yes" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__('Included', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
         } elseif (false === $value) {
-            echo '<span aria-hidden="true">&mdash;</span><span class="screen-reader-text">' . esc_html__('Not included', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
+            echo '<span class="baltmu-no" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__('Not included', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
         } else {
             echo esc_html($value);
         }
+    }
+
+    /**
+     * Small Pro card for the dashboard sidebar (nothing when Pro is active).
+     */
+    public static function sidebar_card()
+    {
+        if (self::is_pro_active()) {
+            return;
+        }
+        ?>
+        <div class="baltmu-promo">
+            <h3><?php esc_html_e('Run each store as its own storefront', 'baltoro-multi-store-sync-for-woocommerce'); ?></h3>
+            <p><?php esc_html_e('Pro adds per-store titles, prices and content, Global Inventory and two-way stock sync.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+            <a class="baltmu-btn baltmu-btn--cta" href="<?php echo esc_url(admin_url('admin.php?page=' . self::PAGE_SLUG)); ?>"><?php esc_html_e('See what Pro adds', 'baltoro-multi-store-sync-for-woocommerce'); ?></a>
+        </div>
+        <?php
+    }
+
+    /**
+     * Prints the "one product, three stores" example used in the hero.
+     */
+    public static function render_demo()
+    {
+        $rows = array(
+            array(__('UK store', 'baltoro-multi-store-sync-for-woocommerce'), __('Merino Crew Jumper', 'baltoro-multi-store-sync-for-woocommerce'), '£79.00'),
+            array(__('US store', 'baltoro-multi-store-sync-for-woocommerce'), __('Merino Crew Sweater', 'baltoro-multi-store-sync-for-woocommerce'), '$98.00'),
+            array(__('Wholesale', 'baltoro-multi-store-sync-for-woocommerce'), __('Merino Crew, case of 6', 'baltoro-multi-store-sync-for-woocommerce'), '$312.00'),
+        );
+        ?>
+        <div class="baltmu-demo" role="img" aria-label="<?php esc_attr_e('Example: one product with a different title and price on three stores', 'baltoro-multi-store-sync-for-woocommerce'); ?>">
+            <div class="baltmu-demo__product">
+                <span class="baltmu-demo__thumb" aria-hidden="true"></span>
+                <span>
+                    <?php esc_html_e('Merino Crew Sweater', 'baltoro-multi-store-sync-for-woocommerce'); ?>
+                    <span class="baltmu-demo__sub"><?php esc_html_e('Edited once, on the Primary store', 'baltoro-multi-store-sync-for-woocommerce'); ?></span>
+                </span>
+            </div>
+            <?php foreach ($rows as $row) : ?>
+                <div class="baltmu-demo__row">
+                    <span class="baltmu-demo__store"><span class="baltmu-dot" aria-hidden="true"></span><?php echo esc_html($row[0]); ?></span>
+                    <span class="baltmu-demo__title"><?php echo esc_html($row[1]); ?></span>
+                    <span class="baltmu-demo__price"><?php echo esc_html($row[2]); ?></span>
+                </div>
+            <?php endforeach; ?>
+            <p class="baltmu-demo__caption"><?php esc_html_e('Example. Stock stays shared across all three.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+        </div>
+        <?php
     }
 
     /**
@@ -215,31 +320,99 @@ class ProUpgrade
         if (!current_user_can('manage_woocommerce')) {
             return;
         }
+        $plans = self::plans();
+        $from  = $plans ? $plans[0] : null;
         ?>
-        <div class="wrap">
-            <h1><?php esc_html_e('Baltoro MultiSync Pro', 'baltoro-multi-store-sync-for-woocommerce'); ?></h1>
-            <p style="font-size:14px;max-width:860px"><?php esc_html_e('This free plugin keeps products, stock and orders in sync across any number of stores, and it stays that way. Pro is for merchants who run their stores as different storefronts: different names, prices and content per store, all managed from the Primary.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
-            <p><a class="button button-primary button-hero" href="<?php echo esc_url(self::url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See Pro plans and pricing', 'baltoro-multi-store-sync-for-woocommerce'); ?></a></p>
+        <div class="wrap baltmu-wrap baltmu-pro-page">
+            <?php
+            UI::header(
+                __('Baltoro MultiSync Pro', 'baltoro-multi-store-sync-for-woocommerce'),
+                __('Everything in the free plugin stays free. Pro is for stores that need to differ.', 'baltoro-multi-store-sync-for-woocommerce')
+            );
+            ?>
 
-            <h2><?php esc_html_e('What Pro adds', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
-            <table class="widefat striped" style="max-width:860px">
-                <tbody>
-                <?php foreach (self::features() as $feature) : ?>
-                    <tr>
-                        <td style="width:34%"><strong><?php echo esc_html($feature[0]); ?></strong></td>
-                        <td><?php echo esc_html($feature[1]); ?></td>
-                    </tr>
+            <section class="baltmu-hero">
+                <div>
+                    <h2><?php esc_html_e('One catalogue. A different storefront on every store.', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
+                    <p class="baltmu-hero__lead"><?php esc_html_e('Give each store its own titles, prices, content and product range, all managed from the Primary. See stock for every SKU on every store in one place, and keep it right in both directions.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+                    <div class="baltmu-hero__ctas">
+                        <a class="baltmu-btn baltmu-btn--cta" href="#baltmu-plans"><?php esc_html_e('See plans and pricing', 'baltoro-multi-store-sync-for-woocommerce'); ?></a>
+                        <a class="baltmu-btn baltmu-btn--ghost" href="#baltmu-compare"><?php esc_html_e('Compare Free and Pro', 'baltoro-multi-store-sync-for-woocommerce'); ?></a>
+                    </div>
+                    <?php if ($from) : ?>
+                        <p class="baltmu-hero__note">
+                            <?php
+                            /* translators: 1: yearly price, 2: number of stores. */
+                            echo esc_html(sprintf(__('From %1$s a year for %2$d stores. Your free setup keeps working as it is.', 'baltoro-multi-store-sync-for-woocommerce'), $from[1], $from[0]));
+                            ?>
+                        </p>
+                    <?php endif; ?>
+                </div>
+                <?php self::render_demo(); ?>
+            </section>
+
+            <h2 class="baltmu-h2"><?php esc_html_e('What Pro adds', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
+            <p class="baltmu-lead"><?php esc_html_e('Pro is a separate plugin that runs next to this one. Your connections, settings and sync keep working exactly as they do now.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+            <div class="baltmu-card baltmu-features">
+                <?php foreach (self::feature_groups() as $group) : ?>
+                    <div class="baltmu-feature-group">
+                        <h3><span class="dashicons <?php echo esc_attr($group[0]); ?>" aria-hidden="true"></span><?php echo esc_html($group[1]); ?></h3>
+                        <ul class="baltmu-feature-list">
+                            <?php foreach ($group[2] as $item) : ?>
+                                <li><strong><?php echo esc_html($item[0]); ?></strong><span><?php echo esc_html($item[1]); ?></span></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
                 <?php endforeach; ?>
-                </tbody>
-            </table>
+            </div>
 
-            <h2><?php esc_html_e('Free and Pro compared', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
-            <table class="widefat striped" style="max-width:860px">
+            <?php if ($plans) : ?>
+                <h2 class="baltmu-h2" id="baltmu-plans"><?php esc_html_e('Plans', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
+                <p class="baltmu-lead"><?php esc_html_e('Priced by the number of stores that run Pro. Every plan includes every Pro feature, updates and support for a year.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+                <div class="baltmu-plans">
+                    <?php foreach ($plans as $i => $plan) : ?>
+                        <div class="baltmu-plan">
+                            <div class="baltmu-plan__stores">
+                                <?php
+                                /* translators: %d: number of stores. */
+                                echo esc_html(sprintf(_n('%d store', 'Up to %d stores', $plan[0], 'baltoro-multi-store-sync-for-woocommerce'), $plan[0]));
+                                ?>
+                            </div>
+                            <div class="baltmu-plan__price"><?php echo esc_html($plan[1]); ?></div>
+                            <div class="baltmu-plan__per"><?php esc_html_e('per year', 'baltoro-multi-store-sync-for-woocommerce'); ?></div>
+                            <p class="baltmu-plan__fit">
+                                <?php
+                                if (0 === $i) {
+                                    esc_html_e('A Primary and two Secondary stores.', 'baltoro-multi-store-sync-for-woocommerce');
+                                } elseif (count($plans) - 1 === $i) {
+                                    esc_html_e('Large networks of regional and brand stores.', 'baltoro-multi-store-sync-for-woocommerce');
+                                } else {
+                                    esc_html_e('Growing networks and agencies.', 'baltoro-multi-store-sync-for-woocommerce');
+                                }
+                                ?>
+                            </p>
+                            <a class="baltmu-btn <?php echo 0 === $i ? 'baltmu-btn--dark' : 'baltmu-btn--line'; ?>" href="<?php echo esc_url($plan[2]); ?>" target="_blank" rel="noopener noreferrer">
+                                <?php esc_html_e('Buy Pro', 'baltoro-multi-store-sync-for-woocommerce'); ?>
+                                <span class="screen-reader-text">
+                                    <?php
+                                    /* translators: %d: number of stores. */
+                                    echo esc_html(sprintf(__('for %d stores (opens in a new tab)', 'baltoro-multi-store-sync-for-woocommerce'), $plan[0]));
+                                    ?>
+                                </span>
+                            </a>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <h2 class="baltmu-h2" id="baltmu-compare"><?php esc_html_e('Free and Pro compared', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
+            <p class="baltmu-lead"><?php esc_html_e('No store limit and nothing locked in the free plugin.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+            <table class="widefat baltmu-compare">
                 <thead>
                     <tr>
-                        <th style="width:60%"><?php esc_html_e('Feature', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
-                        <th><?php esc_html_e('Free', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
-                        <th><?php esc_html_e('Pro', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
+                        <th scope="col"><?php esc_html_e('Feature', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
+                        <th scope="col"><?php esc_html_e('Free', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
+                        <th scope="col"><?php esc_html_e('Pro', 'baltoro-multi-store-sync-for-woocommerce'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -253,13 +426,29 @@ class ProUpgrade
                 </tbody>
             </table>
 
-            <h2><?php esc_html_e('How Pro works', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
-            <ul style="list-style:disc;padding-left:20px;max-width:860px">
-                <li><?php esc_html_e('Pro is a separate plugin installed next to this one. It does not replace it, and your connections and settings stay as they are.', 'baltoro-multi-store-sync-for-woocommerce'); ?></li>
-                <li><?php esc_html_e('Licences are per store. Per-store details and store targeting only need Pro on the Primary. Global Inventory, Reports, SEO fields and two-way stock sync also need it on the Secondary stores.', 'baltoro-multi-store-sync-for-woocommerce'); ?></li>
-                <li><?php esc_html_e('Per-store titles and prices saved with earlier versions of this plugin are kept and used again once Pro is active.', 'baltoro-multi-store-sync-for-woocommerce'); ?></li>
-            </ul>
-            <p><a class="button button-primary" href="<?php echo esc_url(self::url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See Pro plans and pricing', 'baltoro-multi-store-sync-for-woocommerce'); ?></a></p>
+            <h2 class="baltmu-h2"><?php esc_html_e('How Pro works', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
+            <div class="baltmu-card baltmu-faq">
+                <div>
+                    <h3><?php esc_html_e('Installs next to this plugin', 'baltoro-multi-store-sync-for-woocommerce'); ?></h3>
+                    <p><?php esc_html_e('Pro does not replace the free plugin. Your connections and settings stay as they are.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+                </div>
+                <div>
+                    <h3><?php esc_html_e('Licensed per store', 'baltoro-multi-store-sync-for-woocommerce'); ?></h3>
+                    <p><?php esc_html_e('Per-store details and store targeting only need Pro on the Primary. Global Inventory, Reports, SEO fields and two-way stock sync also need it on the Secondary stores.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+                </div>
+                <div>
+                    <h3><?php esc_html_e('Earlier settings come back', 'baltoro-multi-store-sync-for-woocommerce'); ?></h3>
+                    <p><?php esc_html_e('Per-store titles and prices saved with earlier versions of this plugin are kept and used again once Pro is active.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+                </div>
+            </div>
+
+            <div class="baltmu-band">
+                <div>
+                    <h2><?php esc_html_e('Ready to run every store your way?', 'baltoro-multi-store-sync-for-woocommerce'); ?></h2>
+                    <p><?php esc_html_e('Install Pro next to this plugin and activate it with your licence key.', 'baltoro-multi-store-sync-for-woocommerce'); ?></p>
+                </div>
+                <a class="baltmu-btn baltmu-btn--cta" href="<?php echo esc_url(self::url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get Baltoro MultiSync Pro', 'baltoro-multi-store-sync-for-woocommerce'); ?><span class="screen-reader-text"><?php esc_html_e('(opens in a new tab)', 'baltoro-multi-store-sync-for-woocommerce'); ?></span></a>
+            </div>
         </div>
         <?php
     }

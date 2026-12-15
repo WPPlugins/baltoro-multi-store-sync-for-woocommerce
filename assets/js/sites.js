@@ -11,7 +11,7 @@
 	var i18n = cfg.i18n || {};
 
 	function showResult( $el, ok, message, color ) {
-		$el.empty().css( 'color', color || ( ok ? 'green' : 'red' ) );
+		$el.empty().css( 'color', color || ( ok ? '#047857' : '#b91c1c' ) );
 		$( '<span/>' )
 			.addClass( 'dashicons ' + ( ok ? 'dashicons-yes-alt' : 'dashicons-no' ) )
 			.attr( 'aria-hidden', 'true' )
@@ -49,13 +49,13 @@
 			} ).done( function ( response ) {
 				if ( response && response.success ) {
 					var ms = parseInt( response.data.duration, 10 ) || 0;
-					var color = 'green';
+					var color = '#047857';
 					var label = i18n.fast;
 					if ( ms > 500 ) {
-						color = 'red';
+						color = '#b91c1c';
 						label = i18n.slow;
 					} else if ( ms > 200 ) {
-						color = 'orange';
+						color = '#92400e';
 						label = i18n.medium;
 					}
 					showResult( $result, true, ms + 'ms (' + label + ')', color );

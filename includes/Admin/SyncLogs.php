@@ -46,21 +46,18 @@ class SyncLogs
         $table = new SyncLogsTable();
         $table->prepare_items();
         ?>
-        <div class="wrap baltmu-logs-page">
-            <h1 class="wp-heading-inline">
-                <?php esc_html_e('Baltoro Synchronization Logs', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-            </h1>
-            <p>
-                <?php esc_html_e('Historical record of synchronization events across your connected network.', 'baltoro-multi-store-sync-for-woocommerce'); ?>
-                <?php
-                $baltmu_days = max(1, (int) apply_filters('baltmu_log_retention_days', \Baltmu\Jobs\LogPruner::DEFAULT_LOG_DAYS));
-                echo esc_html(sprintf(
+        <div class="wrap baltmu-wrap baltmu-logs-page">
+            <?php
+            $baltmu_days = max(1, (int) apply_filters('baltmu_log_retention_days', \Baltmu\Jobs\LogPruner::DEFAULT_LOG_DAYS));
+            UI::header(
+                __('Sync logs', 'baltoro-multi-store-sync-for-woocommerce'),
+                sprintf(
                     /* translators: %d: number of days */
-                    _n('Entries are kept for %d day.', 'Entries are kept for %d days.', $baltmu_days, 'baltoro-multi-store-sync-for-woocommerce'),
+                    _n('Every sync sent or received by this store. Entries are kept for %d day.', 'Every sync sent or received by this store. Entries are kept for %d days.', $baltmu_days, 'baltoro-multi-store-sync-for-woocommerce'),
                     $baltmu_days
-                ));
-                ?>
-            </p>
+                )
+            );
+            ?>
             <?php ProUpgrade::hint(__('Keep up to a year of sync history, with the full data of every sync, in Baltoro MultiSync Pro.', 'baltoro-multi-store-sync-for-woocommerce')); ?>
 
             <form id="baltmu-logs-filter" method="post">

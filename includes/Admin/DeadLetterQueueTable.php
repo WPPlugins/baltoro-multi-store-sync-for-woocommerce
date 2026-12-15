@@ -64,14 +64,24 @@ class DeadLetterQueueTable extends \WP_List_Table
     {
         switch ($column_name) {
             case 'failed_at':
-            case 'queue_name':
             case 'failure_reason':
                 return isset($item[$column_name]) ? esc_html($item[$column_name]) : '';
             case 'payload':
-                return '<textarea readonly rows="3" style="width:100%; font-family:monospace; font-size:11px;">' . esc_textarea(isset($item['payload']) ? $item['payload'] : '') . '</textarea>';
+                return '<textarea readonly rows="3" class="baltmu-payload">' . esc_textarea(isset($item['payload']) ? $item['payload'] : '') . '</textarea>';
             default:
                 return '';
         }
+    }
+
+    protected function column_queue_name($item)
+    {
+        $name = isset($item['queue_name']) ? (string) $item['queue_name'] : '';
+        return '<strong>' . esc_html(UI::event_label(preg_replace('/^baltmu_/', '', $name))) . '</strong>';
+    }
+
+    public function no_items()
+    {
+        echo '<span class="baltmu-muted">' . esc_html__('No failed jobs. Everything that failed was delivered on a later retry.', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
     }
 
     protected function column_cb($item)
@@ -95,7 +105,7 @@ class DeadLetterQueueTable extends \WP_List_Table
 
     protected function column_failure_reason($item)
     {
-        return '<div style="color: #d63638; font-weight: 500;">' . esc_html($item['failure_reason']) . '</div>';
+        return '<div class="baltmu-error">' . esc_html($item['failure_reason']) . '</div>';
     }
 
     public function prepare_items()

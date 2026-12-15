@@ -89,12 +89,27 @@ class SyncLogsTable extends \WP_List_Table
     protected function column_status($item)
     {
         if ('success' === $item['status']) {
-            return '<span style="color: green;">' . esc_html__('Success', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
+            return UI::pill_html('success', __('Success', 'baltoro-multi-store-sync-for-woocommerce'));
         }
         if ('skipped' === $item['status']) {
-            return '<span style="color: #996800;">' . esc_html__('Skipped', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
+            return UI::pill_html('warning', __('Skipped', 'baltoro-multi-store-sync-for-woocommerce'));
         }
-        return '<span style="color: red;">' . esc_html($item['status']) . '</span>';
+        return UI::pill_html('danger', ucfirst((string) $item['status']));
+    }
+
+    protected function column_event_type($item)
+    {
+        return '<strong>' . esc_html(UI::event_label(isset($item['event_type']) ? $item['event_type'] : '')) . '</strong>';
+    }
+
+    protected function column_created_at($item)
+    {
+        return '<span class="baltmu-muted">' . esc_html(isset($item['created_at']) ? $item['created_at'] : '') . '</span>';
+    }
+
+    public function no_items()
+    {
+        echo '<span class="baltmu-muted">' . esc_html__('No sync events yet. Product, stock and order syncs appear here as soon as they run.', 'baltoro-multi-store-sync-for-woocommerce') . '</span>';
     }
 
     public function prepare_items()

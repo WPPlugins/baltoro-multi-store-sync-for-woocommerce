@@ -37,8 +37,8 @@ class DeadLetterQueue
 
         add_submenu_page(
             'baltmu-dashboard',
-            __('Dead Letter Queue', 'baltoro-multi-store-sync-for-woocommerce'),
-            __('Dead Letter Queue', 'baltoro-multi-store-sync-for-woocommerce'),
+            __('Failed jobs', 'baltoro-multi-store-sync-for-woocommerce'),
+            __('Failed Jobs', 'baltoro-multi-store-sync-for-woocommerce'),
             'manage_woocommerce',
             'baltmu-dlq',
             array($this, 'render_page')
@@ -150,10 +150,11 @@ class DeadLetterQueue
         $table = new \Baltmu\Admin\DeadLetterQueueTable();
         $table->prepare_items();
 
-        echo '<div class="wrap">';
-        echo '<h1 class="wp-heading-inline">' . esc_html__('Dead Letter Queue', 'baltoro-multi-store-sync-for-woocommerce') . '</h1>';
-        echo '<hr class="wp-header-end">';
-        echo '<p>' . esc_html__('Sync jobs that still failed after their automatic retries. Fix the cause (for example a store that was offline), then click Retry on a job to send it again.', 'baltoro-multi-store-sync-for-woocommerce') . '</p>';
+        echo '<div class="wrap baltmu-wrap">';
+        UI::header(
+            __('Failed jobs', 'baltoro-multi-store-sync-for-woocommerce'),
+            __('Sync jobs that still failed after their automatic retries. Fix the cause, such as a store that was offline, then click Retry on a job to send it again.', 'baltoro-multi-store-sync-for-woocommerce')
+        );
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only flag after a redirect.
         $message = isset($_GET['message']) ? sanitize_key(wp_unslash($_GET['message'])) : '';

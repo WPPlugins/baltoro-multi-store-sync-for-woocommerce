@@ -66,6 +66,10 @@ class Plugin
         $dashboard = new \Baltmu\Admin\Dashboard();
         $dashboard->init();
 
+        // Shared stylesheet and page header for the plugin's screens.
+        $ui = new \Baltmu\Admin\UI();
+        $ui->init();
+
         $settings = new \Baltmu\Admin\Settings();
         $settings->init();
 

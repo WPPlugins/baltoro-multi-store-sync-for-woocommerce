@@ -4,7 +4,7 @@ Tags: woocommerce, inventory sync, multi-store, order sync, product sync
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -113,6 +113,9 @@ Yes.
 
 == Upgrade Notice ==
 
+= 1.1.2 =
+A cleaner, easier-to-read design for every Baltoro MultiSync screen.
+
 = 1.1.1 =
 Fixes product sync jobs that kept retrying after a WooCommerce CSV import.
 
@@ -120,6 +123,11 @@ Fixes product sync jobs that kept retrying after a WooCommerce CSV import.
 Per-store titles and prices, Global Inventory, Reports, bulk retry and log history beyond 7 days moved to the Pro add-on. Saved per-store titles and prices are kept and used again once Pro is installed. Product, stock and order sync are unchanged and stay free.
 
 == Changelog ==
+
+= 1.1.2 =
+* Changed: new design for every Baltoro MultiSync screen, with darker, easier-to-read text, clearer status labels and empty states.
+* Changed: the Dead Letter Queue is now called Failed Jobs.
+* Changed: the Upgrade to Pro page and the Pro section on the Settings page describe the current Pro add-on.
 
 = 1.1.1 =
 * Fixed: during a WooCommerce CSV import, a row can be saved as a simple product for a moment and then turned into a variation, grouped or external product. Sync jobs queued in that moment failed and kept retrying. They are now skipped when the product is no longer a simple or variable product with a SKU.
