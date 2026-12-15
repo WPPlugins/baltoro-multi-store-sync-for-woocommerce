@@ -41,6 +41,12 @@ class ProductBroadcastJob extends SyncJob
             return;
         }
 
+        // Re-check at run time: the product may have changed since the job was queued
+        // (for example, the CSV importer saves a row as simple, then turns it into a variation).
+        if (!$product->is_type(array('simple', 'variable')) || '' === (string) $product->get_sku()) {
+            return;
+        }
+
         // Jobs queued before per-site dispatch existed have no site_id: fan them out.
         if (empty($args['site_id'])) {
             $this->dispatch_to_secondaries($args);
